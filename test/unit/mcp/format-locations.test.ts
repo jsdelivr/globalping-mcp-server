@@ -62,6 +62,12 @@ describe("formatLocations", () => {
 		`);
 	});
 
+	it("should accept UK for GB", () => {
+		expect(formatLocations([probe("EU", "GB", "London", "OVH", 16276)], "UK")).toContain(
+			"Globalping probes in GB: 1",
+		);
+	});
+
 	it("should say when a country has no probes", () => {
 		expect(formatLocations(probes, "JP")).toBe("No probes in JP.");
 	});

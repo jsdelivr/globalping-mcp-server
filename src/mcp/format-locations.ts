@@ -3,6 +3,10 @@ const MIN_PROBES_OF_LISTED_NETWORK = 5;
 const NOTE =
 	'Note: To specify locations, use the "magic" field syntax in the locations parameter. For example: ["US", "Europe", "AS13335", "London+UK"]';
 
+const countryAliases: Record<string, string> = {
+	UK: "GB",
+};
+
 const continentNames: Record<string, string> = {
 	AF: "Africa",
 	AN: "Antarctica",
@@ -59,8 +63,10 @@ function formatCountry(probes: Probe[], country: string): string {
 	].join("\n\n");
 }
 
-export function formatLocations(probes: Probe[], country?: string): string {
-	if (country) {
+export function formatLocations(probes: Probe[], countryCode?: string): string {
+	if (countryCode) {
+		const country = countryAliases[countryCode] ?? countryCode;
+
 		return formatCountry(
 			probes.filter((probe) => probe.location.country === country),
 			country,
