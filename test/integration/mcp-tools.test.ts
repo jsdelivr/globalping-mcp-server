@@ -870,7 +870,7 @@ describe("MCP Tools Integration", () => {
 
 				Call this tool with "country" to see all cities, networks and tags of one country.
 
-				Note: To specify locations, use the "magic" field syntax in the locations parameter. For example: ["US", "Europe", "AS13335", "London+UK"]"
+				Note: To specify locations, use the "magic" field syntax in the locations parameter. For example: ["US", "Europe", "AS7922", "London+UK"]"
 			`);
 			expect(data.result.structuredContent).toBeUndefined();
 
@@ -903,7 +903,7 @@ describe("MCP Tools Integration", () => {
 				Tags:
 				aws, eyeball-network
 
-				Note: To specify locations, use the "magic" field syntax in the locations parameter. For example: ["US", "Europe", "AS13335", "London+UK"]"
+				Note: To specify locations, use the "magic" field syntax in the locations parameter. For example: ["US", "Europe", "AS7922", "London+UK"]"
 			`);
 		});
 	});

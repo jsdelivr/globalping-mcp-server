@@ -155,7 +155,7 @@ Available Tools:
 1. ping - Perform a ping test to a target
    Parameters:
      - target: Domain name or IP to test (e.g., 'google.com', '1.1.1.1')
-     - locations: Array of locations using magic field syntax (e.g., ['US', 'Europe', 'AS13335', 'London+UK'])
+     - locations: Array of locations using magic field syntax (e.g., ['US', 'Europe', 'AS7922', 'London+UK'])
      - limit: Number of probes to use (default: 3 or one per location, max: 100)
      - packets: Number of packets to send (default: 3)
      - protocol: Protocol to use - "ICMP" or "TCP" (default: ICMP)
@@ -242,11 +242,11 @@ When specifying locations, use the magic field format in an array. Examples:
 - Countries: ["US", "DE", "JP"]
 - US states: ["US-NY", "US-CA"]
 - Cities: ["London+UK", "Tokyo", "New York"]
-- Networks: ["Cloudflare", "Google"]
-- ASNs: ["AS13335", "AS15169"]
+- Networks: ["Comcast", "Google"]
+- ASNs: ["AS7922", "AS3320"]
 - Cloud regions: ["aws-eu-west-1", "gcp-us-central1"]
 - Tags: ["eyeball-network"] (end-user networks), ["datacenter-network"]
-- Combinations with "+", all conditions must match (up to 4): ["Berlin+DE+eyeball-network", "Cloudflare+US"]
+- Combinations with "+", all conditions must match (up to 4): ["Berlin+DE+eyeball-network", "Google+US"]
 - Previous measurement IDs (for comparison): ["01HT4DGF5ZS7B2M93QP5ZTS3DN"]
 
 For more information, visit: https://www.globalping.io

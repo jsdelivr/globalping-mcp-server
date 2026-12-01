@@ -255,10 +255,10 @@ Locations can be specified using the location's `magic` parameter:
 * **Country codes**: `US`, `DE`, `JP`, `PL`, `BR`
 * **US states**: `US-NY`, `US-CA`
 * **Cities**: `London`, `Tokyo`, `New York`, `Warsaw`
-* **Networks & ASNs**: `Cloudflare`, `Google`, `AS13335`, `AS15169`
+* **Networks & ASNs**: `Comcast`, `Google`, `AS7922`, `AS3320`
 * **Cloud regions**: `aws-us-east-1`, `gcp-us-central1`
 * **Network type tags**: `eyeball-network` (end-user networks), `datacenter-network`
-* **Combinations**: `London+UK`, `Cloudflare+US`, `AWS+Frankfurt`, `Berlin+DE+eyeball-network`
+* **Combinations**: `London+UK`, `Google+US`, `AWS+Frankfurt`, `Berlin+DE+eyeball-network`
 * **Previous measurement ID**: runs the test on the same probes as that measurement
 
 ---

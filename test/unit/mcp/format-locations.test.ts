@@ -41,7 +41,7 @@ describe("formatLocations", () => {
 
 			Call this tool with "country" to see all cities, networks and tags of one country.
 
-			Note: To specify locations, use the "magic" field syntax in the locations parameter. For example: ["US", "Europe", "AS13335", "London+UK"]"
+			Note: To specify locations, use the "magic" field syntax in the locations parameter. For example: ["US", "Europe", "AS7922", "London+UK"]"
 		`);
 	});
 
@@ -58,7 +58,7 @@ describe("formatLocations", () => {
 			Tags:
 			datacenter-network, eyeball-network
 
-			Note: To specify locations, use the "magic" field syntax in the locations parameter. For example: ["US", "Europe", "AS13335", "London+UK"]"
+			Note: To specify locations, use the "magic" field syntax in the locations parameter. For example: ["US", "Europe", "AS7922", "London+UK"]"
 		`);
 	});
 

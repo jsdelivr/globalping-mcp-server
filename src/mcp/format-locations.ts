@@ -1,7 +1,7 @@
 const MIN_PROBES_OF_LISTED_NETWORK = 5;
 
 const NOTE =
-	'Note: To specify locations, use the "magic" field syntax in the locations parameter. For example: ["US", "Europe", "AS13335", "London+UK"]';
+	'Note: To specify locations, use the "magic" field syntax in the locations parameter. For example: ["US", "Europe", "AS7922", "London+UK"]';
 
 const countryAliases: Record<string, string> = {
 	UK: "GB",
