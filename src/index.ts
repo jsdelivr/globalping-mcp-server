@@ -279,12 +279,9 @@ For more information, visit: https://www.globalping.io
 			async () => {
 				const token = sanitizeToken(this.getToken() ?? "");
 				const introspection = token ? await introspectToken(token) : { active: false };
-				const { active } = introspection;
+				const authenticated = introspection.active;
 				const account = formatAccountName(introspection);
 
-				this.setIsAuthenticated(active);
-
-				const authenticated = active;
 				const status = authenticated ? "Authenticated" : "Not authenticated";
 				const message = authenticated
 					? `Logged in${account ? ` as ${account}` : ""}.`
@@ -340,22 +337,7 @@ For more information, visit: https://www.globalping.io
 		userName: string;
 		userData: Record<string, any>;
 	} {
-		const isAuth = this.props?.isAuthenticated;
-		const hasAPIToken = !this.props?.isOAuth;
-
-		// Check API token first (most specific) to prevent misclassification
-		// as OAuth when API token flow sets isAuthenticated
-		if (hasAPIToken) {
-			return {
-				userId: "api_token_user",
-				userName: "API Token User",
-				userData: {
-					authMethod: "api_token",
-				},
-			};
-		}
-
-		if (isAuth && this.props?.isOAuth) {
+		if (this.props?.isOAuth) {
 			return {
 				userId: "oauth_user",
 				userName: "OAuth User",
@@ -367,21 +349,12 @@ For more information, visit: https://www.globalping.io
 		}
 
 		return {
-			userId: "anonymous_user",
-			userName: "Anonymous User",
+			userId: "api_token_user",
+			userName: "API Token User",
 			userData: {
-				authMethod: "none",
+				authMethod: "api_token",
 			},
 		};
-	}
-
-	setIsAuthenticated(isAuthenticated: boolean): void {
-		if (!this.props) return;
-		this.props.isAuthenticated = isAuthenticated;
-	}
-
-	getIsAuthenticated(): boolean {
-		return !!this.props?.isAuthenticated;
 	}
 
 	// Override onStateUpdate to handle state persistence
@@ -507,7 +480,6 @@ async function handleAPITokenRequest(
 		refreshToken: "",
 		state: "",
 		clientId: "",
-		isAuthenticated: true,
 		isOAuth: false,
 	} satisfies Props;
 

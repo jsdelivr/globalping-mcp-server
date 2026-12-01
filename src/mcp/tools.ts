@@ -116,7 +116,6 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 				const parsedLocations = parseLocations(locations);
 
 				const result = await runMeasurement(
-					agent,
 					{
 						type: "ping",
 						target,
@@ -186,7 +185,6 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 				const parsedLocations = parseLocations(locations);
 
 				const result = await runMeasurement(
-					agent,
 					{
 						type: "traceroute",
 						target,
@@ -299,7 +297,6 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 				const parsedLocations = parseLocations(locations);
 
 				const result = await runMeasurement(
-					agent,
 					{
 						type: "dns",
 						target,
@@ -379,7 +376,6 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 				const parsedLocations = parseLocations(locations);
 
 				const result = await runMeasurement(
-					agent,
 					{
 						type: "mtr",
 						target,
@@ -497,7 +493,6 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 				protocol = protocol ?? "HTTPS";
 
 				const result = await runMeasurement(
-					agent,
 					{
 						type: "http",
 						target,
@@ -607,17 +602,17 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 			return handleToolExecution(async () => {
 				const token = getToken();
 				const [limits, introspection] = await Promise.all([
-					getRateLimits(agent, token),
+					getRateLimits(token),
 					introspectToken(token).catch(() => null),
 				]);
 				const account = introspection?.active
 					? formatAccountName(introspection)
 					: undefined;
-				const authentication = agent.getIsAuthenticated()
+				const rateLimit = limits.rateLimit.measurements.create;
+				const authenticated = rateLimit.type === "user";
+				const authentication = authenticated
 					? ["token", account].filter(Boolean).join(", ")
 					: "IP address";
-
-				const rateLimit = limits.rateLimit.measurements.create;
 				const pluralize = (count: number, singular: string) =>
 					`${count} ${singular}${count === 1 ? "" : "s"}`;
 				const resetUnits = [
@@ -648,7 +643,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 				}
 
 				const output = {
-					authenticated: agent.getIsAuthenticated(),
+					authenticated,
 					rateLimit: {
 						type: rateLimit.type,
 						limit: rateLimit.limit,

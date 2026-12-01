@@ -287,7 +287,6 @@ app.get("/auth/callback", async (c) => {
 				refreshToken: tokenData.refresh_token,
 				clientId: oauthReqInfo.clientId,
 				state,
-				isAuthenticated: true,
 				isOAuth: true,
 			},
 		});

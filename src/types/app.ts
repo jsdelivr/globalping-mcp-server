@@ -3,7 +3,6 @@ export type Props = {
 	refreshToken: string;
 	state: string;
 	clientId: string;
-	isAuthenticated: boolean;
 	isOAuth: boolean;
 };
 

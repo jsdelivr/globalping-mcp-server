@@ -4,7 +4,6 @@
  */
 import { GLOBALPING_API, GLOBALPING_AUTH, REQUEST_TIMEOUT_MS } from "../config";
 import type { MeasurementOptions, CreateMeasurementResponse } from "../types";
-import type { GlobalpingMCP } from "../index";
 import { Globalping, type MeasurementResponse, type TypedMeasurementRequest } from "globalping";
 
 /**
@@ -21,13 +20,11 @@ function validateToken(token: string): void {
 
 /**
  * Creates a measurement on the Globalping API
- * @param agent The GlobalpingMCP instance
  * @param options The measurement options
  * @param token API token for authenticated requests
  * @returns The created measurement ID and probe count
  */
 export async function createMeasurement(
-	agent: GlobalpingMCP,
 	options: TypedMeasurementRequest,
 	token: string,
 ): Promise<CreateMeasurementResponse> {
@@ -37,10 +34,6 @@ export async function createMeasurement(
 	const result = await globalping.createMeasurement(options);
 
 	if (!result.ok) {
-		// Handle authentication errors using library's static method
-		if (Globalping.isHttpStatus(401, result)) {
-			agent.setIsAuthenticated(false);
-		}
 		throw new Error(
 			`Globalping API error (${result.response.status}): ${JSON.stringify(result.data)}`,
 		);
@@ -80,14 +73,12 @@ export async function pollMeasurementResult(
 
 /**
  * Runs a measurement on the Globalping API and waits for the results
- * @param agent The GlobalpingMCP instance
  * @param options The measurement options
  * @param token API token for authenticated requests
  * @param signal Optional cancellation signal for polling
  * @returns The complete measurement results
  */
 export async function runMeasurement(
-	agent: GlobalpingMCP,
 	options: MeasurementOptions,
 	token: string,
 	signal?: AbortSignal,
@@ -107,7 +98,7 @@ export async function runMeasurement(
 		options.limit = GLOBALPING_API.MAX_LIMIT;
 	}
 
-	const result = await createMeasurement(agent, options as TypedMeasurementRequest, token);
+	const result = await createMeasurement(options as TypedMeasurementRequest, token);
 
 	try {
 		return await pollMeasurementResult(result.id, token, signal);
@@ -191,11 +182,10 @@ export async function getLocations(token: string): Promise<any> {
 
 /**
  * Gets the rate limits for the current user/IP
- * @param agent The GlobalpingMCP instance
  * @param token API token for authenticated requests
  * @returns The current rate limits
  */
-export async function getRateLimits(agent: GlobalpingMCP, token: string): Promise<any> {
+export async function getRateLimits(token: string): Promise<any> {
 	validateToken(token);
 
 	console.log(`API Call: Calling ${GLOBALPING_API.BASE_URL}${GLOBALPING_API.ENDPOINTS.LIMITS}`);
@@ -204,10 +194,6 @@ export async function getRateLimits(agent: GlobalpingMCP, token: string): Promis
 	const result = await globalping.getLimits();
 
 	if (!result.ok) {
-		// Handle authentication errors using library's static method
-		if (Globalping.isHttpStatus(401, result)) {
-			agent.setIsAuthenticated(false);
-		}
 		throw new Error(
 			`Globalping API error (${result.response.status}): ${JSON.stringify(result.data)}`,
 		);

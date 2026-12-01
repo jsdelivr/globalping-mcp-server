@@ -16,18 +16,12 @@ import type { MeasurementOptions } from "../../../src/types";
 // Mock the Globalping module
 vi.mock("globalping");
 
-// Mock agent
-const createMockAgent = () => ({
-	setIsAuthenticated: vi.fn(),
-});
-
 describe("createMeasurement", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 	});
 
 	it("should create measurement successfully", async () => {
-		const agent = createMockAgent();
 		const options = {
 			type: "ping" as const,
 			target: "google.com",
@@ -47,25 +41,21 @@ describe("createMeasurement", () => {
 			} as any;
 		});
 
-		const result = await createMeasurement(agent as any, options, token);
+		const result = await createMeasurement(options, token);
 
 		expect(result).toEqual({ id: "measurement-123", probesCount: 3 });
 	});
 
 	it("should throw error when no token provided", async () => {
-		const agent = createMockAgent();
 		const options = {
 			type: "ping" as const,
 			target: "google.com",
 		};
 
-		await expect(createMeasurement(agent as any, options, "")).rejects.toThrow(
-			"No token provided",
-		);
+		await expect(createMeasurement(options, "")).rejects.toThrow("No token provided");
 	});
 
 	it("should handle API error response", async () => {
-		const agent = createMockAgent();
 		const options = {
 			type: "ping" as const,
 			target: "invalid",
@@ -92,13 +82,12 @@ describe("createMeasurement", () => {
 		});
 		vi.mocked(Globalping.isHttpStatus).mockReturnValue(false);
 
-		await expect(createMeasurement(agent as any, options, token)).rejects.toThrow(
+		await expect(createMeasurement(options, token)).rejects.toThrow(
 			"Globalping API error (400)",
 		);
 	});
 
 	it("should handle auth error (401)", async () => {
-		const agent = createMockAgent();
 		const options = {
 			type: "ping" as const,
 			target: "google.com",
@@ -119,8 +108,7 @@ describe("createMeasurement", () => {
 		});
 		vi.mocked(Globalping.isHttpStatus).mockReturnValueOnce(true);
 
-		await expect(createMeasurement(agent as any, options, token)).rejects.toThrow();
-		expect(agent.setIsAuthenticated).toHaveBeenCalledWith(false);
+		await expect(createMeasurement(options, token)).rejects.toThrow();
 	});
 });
 
@@ -203,8 +191,6 @@ describe("runMeasurement", () => {
 	});
 
 	it("should add the measurement ID to the error when waiting fails", async () => {
-		const agent = createMockAgent();
-
 		vi.mocked(Globalping).mockImplementation(function () {
 			return {
 				createMeasurement: vi.fn().mockResolvedValue({
@@ -216,12 +202,11 @@ describe("runMeasurement", () => {
 		});
 
 		await expect(
-			runMeasurement(agent as any, { type: "ping", target: "google.com" }, "test-token-123"),
+			runMeasurement({ type: "ping", target: "google.com" }, "test-token-123"),
 		).rejects.toThrow("Network failure.\nMeasurement ID: measurement-123");
 	});
 
 	it("should not repeat the measurement ID when the error already has it", async () => {
-		const agent = createMockAgent();
 		const message = "Timed out waiting for measurement measurement-123 to finish.";
 
 		vi.mocked(Globalping).mockImplementation(function () {
@@ -235,7 +220,6 @@ describe("runMeasurement", () => {
 		});
 
 		const error = await runMeasurement(
-			agent as any,
 			{ type: "ping", target: "google.com" },
 			"test-token-123",
 		).catch((e) => e);
@@ -244,7 +228,6 @@ describe("runMeasurement", () => {
 	});
 
 	it("should not change the error when the request is cancelled", async () => {
-		const agent = createMockAgent();
 		const controller = new AbortController();
 		const abortError = new Error("Aborted");
 
@@ -263,7 +246,6 @@ describe("runMeasurement", () => {
 
 		await expect(
 			runMeasurement(
-				agent as any,
 				{ type: "ping", target: "google.com" },
 				"test-token-123",
 				controller.signal,
@@ -272,7 +254,6 @@ describe("runMeasurement", () => {
 	});
 
 	it("should create and await measurement successfully", async () => {
-		const agent = createMockAgent();
 		const options: MeasurementOptions = {
 			type: "ping",
 			target: "google.com",
@@ -307,13 +288,12 @@ describe("runMeasurement", () => {
 			} as any;
 		});
 
-		const result = await runMeasurement(agent as any, options, token);
+		const result = await runMeasurement(options, token);
 
 		expect(result).toEqual(awaitResult.data);
 	});
 
 	it("should set default limit if not specified", async () => {
-		const agent = createMockAgent();
 		const options: MeasurementOptions = {
 			type: "ping",
 			target: "google.com",
@@ -346,7 +326,7 @@ describe("runMeasurement", () => {
 			} as any;
 		});
 
-		await runMeasurement(agent as any, options, token);
+		await runMeasurement(options, token);
 
 		const createCall = createMeasurementMock.mock.calls[0][0];
 		expect(createCall.limit).toBe(3); // Default limit
@@ -366,13 +346,8 @@ describe("runMeasurement", () => {
 		});
 
 		const locations = ["US", "DE", "JP", "BR", "AU"].map((magic) => ({ magic }));
+		await runMeasurement({ type: "ping", target: "google.com", locations }, "test-token-123");
 		await runMeasurement(
-			createMockAgent() as any,
-			{ type: "ping", target: "google.com", locations },
-			"test-token-123",
-		);
-		await runMeasurement(
-			createMockAgent() as any,
 			{ type: "ping", target: "google.com", locations: locations.slice(0, 2) },
 			"test-token-123",
 		);
@@ -382,7 +357,6 @@ describe("runMeasurement", () => {
 	});
 
 	it("should cap limit at maximum", async () => {
-		const agent = createMockAgent();
 		const options: MeasurementOptions = {
 			type: "ping",
 			target: "google.com",
@@ -416,14 +390,13 @@ describe("runMeasurement", () => {
 			} as any;
 		});
 
-		await runMeasurement(agent as any, options, token);
+		await runMeasurement(options, token);
 
 		const createCall = createMeasurementMock.mock.calls[0][0];
 		expect(createCall.limit).toBe(100); // Capped at max
 	});
 
 	it("should set limit to default if below 1", async () => {
-		const agent = createMockAgent();
 		const options: MeasurementOptions = {
 			type: "ping",
 			target: "google.com",
@@ -457,7 +430,7 @@ describe("runMeasurement", () => {
 			} as any;
 		});
 
-		await runMeasurement(agent as any, options, token);
+		await runMeasurement(options, token);
 
 		const createCall = createMeasurementMock.mock.calls[0][0];
 		expect(createCall.limit).toBe(3); // Set to default
@@ -528,7 +501,6 @@ describe("getRateLimits", () => {
 	});
 
 	it("should fetch rate limits successfully", async () => {
-		const agent = createMockAgent();
 		const token = "test-token-123";
 
 		const mockLimits = {
@@ -550,19 +522,16 @@ describe("getRateLimits", () => {
 			} as any;
 		});
 
-		const result = await getRateLimits(agent as any, token);
+		const result = await getRateLimits(token);
 
 		expect(result).toEqual(mockLimits);
 	});
 
 	it("should throw error when no token provided", async () => {
-		const agent = createMockAgent();
-
-		await expect(getRateLimits(agent as any, "")).rejects.toThrow("No token provided");
+		await expect(getRateLimits("")).rejects.toThrow("No token provided");
 	});
 
 	it("should handle API error", async () => {
-		const agent = createMockAgent();
 		const token = "test-token-123";
 
 		const getLimitsMock = vi.fn().mockResolvedValue({
@@ -578,6 +547,6 @@ describe("getRateLimits", () => {
 		});
 		vi.mocked(Globalping.isHttpStatus).mockReturnValue(false);
 
-		await expect(getRateLimits(agent as any, token)).rejects.toThrow();
+		await expect(getRateLimits(token)).rejects.toThrow();
 	});
 });

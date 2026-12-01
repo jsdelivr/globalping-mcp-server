@@ -205,7 +205,7 @@ const createMockGlobalpingAPI = () => {
 						rateLimit: {
 							measurements: {
 								create: {
-									type: "account",
+									type: "user",
 									limit: 1000,
 									remaining: 800,
 									reset: 3600,
