@@ -13,7 +13,7 @@ export function isDeepLink(url: string): boolean {
 		const parsedUrl = new URL(url);
 		const protocol = parsedUrl.protocol.toLowerCase();
 		return !STANDARD_PROTOCOLS.has(protocol);
-	} catch (e) {
+	} catch {
 		return false;
 	}
 }
@@ -27,7 +27,7 @@ export function isExceptionHost(urlString: string): boolean {
 	try {
 		const url = new URL(urlString);
 		return EXCEPTION_HOSTS.has(url.hostname);
-	} catch (err) {
+	} catch {
 		// Invalid URL string
 		return false;
 	}
@@ -48,7 +48,7 @@ export function isLocalhost(urlString: string): boolean {
 			hostname === "[::1]" ||
 			hostname.endsWith(".localhost")
 		);
-	} catch (err) {
+	} catch {
 		// Invalid URL string
 		return false;
 	}

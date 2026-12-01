@@ -120,7 +120,7 @@ app.get("/authorize", async (c) => {
 
 	try {
 		new URL(oauthReqInfo.redirectUri);
-	} catch (error) {
+	} catch {
 		return c.html(
 			layout(
 				await html`<h1>Invalid redirect URI</h1><p>Redirect URI is malformed.</p>`,

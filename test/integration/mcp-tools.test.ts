@@ -294,7 +294,7 @@ const getMCPResponse = async (response: Response) => {
 
 	try {
 		return JSON.parse(text);
-	} catch (e) {
+	} catch {
 		// If parsing fails, return the text
 		return { text };
 	}

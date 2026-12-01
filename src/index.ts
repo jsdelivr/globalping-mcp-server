@@ -464,7 +464,7 @@ async function handleAPITokenRequest(
 	}
 
 	const [type, tokenStr] = authHeader.split(" ");
-	if (!type || type.toLowerCase() !== "bearer") {
+	if (type?.toLowerCase() !== "bearer") {
 		return new Response("Unauthorized", { status: 401 });
 	}
 
@@ -474,7 +474,7 @@ async function handleAPITokenRequest(
 	}
 
 	// Set props for API token user
-	// @ts-ignore
+	// @ts-expect-error
 	ctx.props = {
 		accessToken: `Bearer ${token}`,
 		refreshToken: "",
@@ -528,7 +528,6 @@ export default {
 		return new OAuthProvider({
 			apiRoute: OAUTH_CONFIG.API_ROUTES,
 			apiHandler: { fetch: handleMcpRequest as any },
-			// @ts-ignore
 			defaultHandler: app,
 			authorizeEndpoint: OAUTH_CONFIG.ENDPOINTS.AUTHORIZE,
 			tokenEndpoint: OAUTH_CONFIG.ENDPOINTS.TOKEN,
