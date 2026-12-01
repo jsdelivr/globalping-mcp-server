@@ -131,63 +131,6 @@ This approach allows for direct side-by-side comparisons of different targets us
 			},
 		);
 
-		// Tool to get help about the available tools
-		this.server.registerTool(
-			"help",
-			{
-				title: "Globalping MCP Help",
-				description:
-					"Get a comprehensive guide to the Globalping MCP server. Use this tool to learn about available tools, understand location formatting (magic fields), or see example usage patterns.",
-				annotations: {
-					readOnlyHint: true,
-					destructiveHint: false,
-					openWorldHint: false,
-				},
-			},
-			async () => {
-				const helpText = `
-Globalping MCP Server Help
-
-This MCP server provides access to the Globalping API, which allows you to monitor, debug, and benchmark internet infrastructure using a globally distributed network of probes.
-
-Available Tools:
-
-- ping - Measure latency, packet loss and reachability of a target
-- traceroute - Trace the network path to a target
-- dns - Resolve a DNS record, or trace the delegation path
-- mtr - Trace the path to a target with latency and packet loss for each hop
-- http - Send an HTTP request to a host
-- locations - List the locations of Globalping probes
-- limits - Show your free test allowance and credits
-- getMeasurement - Retrieve a measurement by ID
-- compareLocations - Guide on how to run measurements on the same probes
-- authStatus - Check the token and show the account it belongs to
-
-The parameters of each tool are described in its input schema.
-
-Location Formats:
-When specifying locations, use the magic field format in an array. Examples:
-- Global diversity: ["world"] (increase 'limit' for more locations)
-- Continents: ["Europe", "North America", "Asia"]
-- Countries: ["US", "DE", "JP"]
-- US states: ["US-NY", "US-CA"]
-- Cities: ["London+UK", "Tokyo", "New York"]
-- Networks: ["Comcast", "Google"]
-- ASNs: ["AS7922", "AS3320"]
-- Cloud regions: ["aws-eu-west-1", "gcp-us-central1"]
-- Tags: ["eyeball-network"] (end-user networks), ["datacenter-network"]
-- Combinations with "+", all conditions must match (up to 4): ["Berlin+DE+eyeball-network", "Google+US"]
-- Previous measurement IDs (for comparison): ["01HT4DGF5ZS7B2M93QP5ZTS3DN"]
-
-For more information, visit: https://www.globalping.io
-`.trim();
-
-				return {
-					content: [{ type: "text", text: helpText }],
-				};
-			},
-		);
-
 		// Tool to check authentication status
 		this.server.registerTool(
 			"authStatus",

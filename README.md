@@ -215,7 +215,6 @@ To use Globalping directly with Anthropic's Messages API (MCP Connector), pass t
 | `limits` | Display the current free hourly test allowance and additional credits |
 | `getMeasurement` | Retrieve the current status and results of a measurement by ID |
 | `compareLocations` | Helper guide to compare multi-region performance metrics |
-| `help` | Tool reference and syntax documentation |
 | `authStatus` | Check the token and show the account it belongs to |
 
 ---
