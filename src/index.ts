@@ -268,7 +268,7 @@ For more information, visit: https://www.globalping.io
 				annotations: {
 					readOnlyHint: true,
 					destructiveHint: false,
-					openWorldHint: false,
+					openWorldHint: true,
 				},
 				outputSchema: {
 					authenticated: z.boolean(),
