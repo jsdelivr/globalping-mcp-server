@@ -17,6 +17,17 @@ export function parseLocations(locations?: string[] | string): { magic: string }
 	return locations.map((loc) => ({ magic: loc }));
 }
 
+export function formatAccountName(owner: {
+	username?: string;
+	organization?: string;
+}): string | undefined {
+	if (owner.organization && owner.username) {
+		return `${owner.organization} (via ${owner.username})`;
+	}
+
+	return owner.organization ?? owner.username;
+}
+
 // Probe numbers start from 1. Without probes every probe is selected.
 export function isSelected(index: number, probes?: number[]): boolean {
 	return !probes || probes.includes(index + 1);

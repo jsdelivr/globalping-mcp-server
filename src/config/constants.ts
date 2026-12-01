@@ -19,9 +19,17 @@ export const GLOBALPING_API = {
 	},
 };
 
+export const REQUEST_TIMEOUT_MS = 10_000;
+
 export const HTTP_STATUS = {
 	UNAUTHORIZED: 401,
 	FORBIDDEN: 403,
+};
+
+export const GLOBALPING_AUTH = {
+	AUTHORIZE_URL: "https://auth.globalping.io/oauth/authorize",
+	TOKEN_URL: "https://auth.globalping.io/oauth/token",
+	INTROSPECT_URL: "https://auth.globalping.io/oauth/token/introspect",
 };
 
 export const OAUTH_CONFIG = {
