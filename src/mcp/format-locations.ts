@@ -22,7 +22,7 @@ type Probe = {
 	tags: string[];
 };
 
-// Returns each value with the number of its copies, the most common value first.
+// Returns each value with the number of its copies, the most common value first, then by name.
 function countValues(values: string[]): [string, number][] {
 	const counts = new Map<string, number>();
 
@@ -30,7 +30,7 @@ function countValues(values: string[]): [string, number][] {
 		counts.set(value, (counts.get(value) ?? 0) + 1);
 	}
 
-	return [...counts].sort((a, b) => b[1] - a[1]);
+	return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
 function formatCounts(counts: [string, number][]): string {

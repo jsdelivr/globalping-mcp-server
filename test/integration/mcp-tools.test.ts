@@ -904,10 +904,10 @@ describe("MCP Tools Integration", () => {
 				"Globalping probes in US: 2
 
 				Cities with the number of probes:
-				New York: 1, Los Angeles: 1
+				Los Angeles: 1, New York: 1
 
 				Networks:
-				Comcast (AS7922), Amazon.com (AS16509)
+				Amazon.com (AS16509), Comcast (AS7922)
 
 				Tags:
 				aws, eyeball-network
