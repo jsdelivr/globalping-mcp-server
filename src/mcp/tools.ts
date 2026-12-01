@@ -449,7 +449,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					.record(z.string(), z.string())
 					.optional()
 					.describe(
-						"Request headers (e.g., { 'Accept-Encoding': 'br' }). Use 'host' to set the Host header. Headers are public: anyone with the measurement ID can read them, so do not send credentials.",
+						"Request headers (e.g., { 'Accept-Encoding': 'br' }). Use 'host' to set the Host header. The probe always sends its own User-Agent. Headers are public: anyone with the measurement ID can read them, so do not send credentials.",
 					),
 				resolver: z
 					.string()
