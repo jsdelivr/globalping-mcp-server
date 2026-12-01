@@ -16,6 +16,7 @@ const createMockGlobalpingAPI = () => {
 	let idleResolvers: Array<() => void> = [];
 	const createdMeasurements: any[] = [];
 	const introspection: Record<string, unknown> = { active: true, username: "testuser" };
+	const introspectedTokens: (string | null)[] = [];
 
 	const mockFetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
 		pendingRequests++;
@@ -155,6 +156,7 @@ const createMockGlobalpingAPI = () => {
 			}
 
 			if (urlString.includes("auth.globalping.io/oauth/token/introspect")) {
+				introspectedTokens.push(new URLSearchParams(String(init?.body)).get("token"));
 				return Response.json(introspection);
 			}
 
@@ -242,7 +244,14 @@ const createMockGlobalpingAPI = () => {
 		});
 	};
 
-	return { mockFetch, originalFetch, waitForIdle, createdMeasurements, introspection };
+	return {
+		mockFetch,
+		originalFetch,
+		waitForIdle,
+		createdMeasurements,
+		introspection,
+		introspectedTokens,
+	};
 };
 
 // Helper to create MCP requests with proper headers
@@ -927,6 +936,7 @@ describe("MCP Tools Integration", () => {
 		it("should show the user of a valid token", async () => {
 			const result = await authStatus();
 
+			expect(mockAPI.introspectedTokens).toEqual([validToken]);
 			expect(result.content[0].text).toBe("Logged in as testuser.");
 			expect(result.structuredContent).toEqual({
 				authenticated: true,
