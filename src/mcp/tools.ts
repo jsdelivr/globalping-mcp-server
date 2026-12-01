@@ -1,6 +1,16 @@
 /**
  * Globalping MCP Tools Registration
  */
+import {
+	DnsProtocol,
+	DnsQueryType,
+	HttpProtocol,
+	HttpRequestMethod,
+	IpVersion,
+	MtrProtocol,
+	PingProtocol,
+	TracerouteProtocol,
+} from "globalping";
 import { z } from "zod";
 import {
 	getLocations,
@@ -39,7 +49,7 @@ const outputSchema = z
 	);
 const packetsSchema = z.number().int().min(1).max(16).optional();
 const portSchema = z.number().int().min(0).max(65535).optional();
-const ipVersionSchema = z.literal([4, 6]).optional();
+const ipVersionSchema = z.literal(Object.values(IpVersion)).optional();
 const targetIpVersionSchema = ipVersionSchema.describe(
 	"IP version (default: 4). Only for domain targets.",
 );
@@ -91,10 +101,12 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 				limit: limitSchema,
 				packets: packetsSchema.describe("Number of packets to send (default: 3)"),
 				protocol: z
-					.enum(["ICMP", "TCP"])
+					.enum(PingProtocol)
 					.optional()
 					.describe("Protocol to use (default: ICMP)"),
-				port: portSchema.describe("Destination port. Applies only for the TCP protocol (default: 80)"),
+				port: portSchema.describe(
+					"Destination port. Applies only for the TCP protocol (default: 80)",
+				),
 				ipVersion: targetIpVersionSchema,
 				output: outputSchema,
 			},
@@ -163,10 +175,12 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 				locations: locationsSchema,
 				limit: limitSchema,
 				protocol: z
-					.enum(["ICMP", "TCP", "UDP"])
+					.enum(TracerouteProtocol)
 					.optional()
 					.describe("Protocol to use (default: ICMP)"),
-				port: portSchema.describe("Destination port. Applies only for the TCP protocol (default: 80)"),
+				port: portSchema.describe(
+					"Destination port. Applies only for the TCP protocol (default: 80)",
+				),
 				ipVersion: targetIpVersionSchema,
 				output: outputSchema,
 			},
@@ -229,27 +243,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					),
 				locations: locationsSchema,
 				limit: limitSchema,
-				queryType: z
-					.enum([
-						"A",
-						"AAAA",
-						"ANY",
-						"CNAME",
-						"DNSKEY",
-						"DS",
-						"HTTPS",
-						"MX",
-						"NS",
-						"NSEC",
-						"PTR",
-						"RRSIG",
-						"SOA",
-						"TXT",
-						"SRV",
-						"SVCB",
-					])
-					.optional()
-					.describe("DNS record type (default: A)"),
+				queryType: z.enum(DnsQueryType).optional().describe("DNS record type (default: A)"),
 				resolver: z
 					.string()
 					.optional()
@@ -258,10 +252,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					.boolean()
 					.optional()
 					.describe("Trace delegation path from root servers (default: false)"),
-				protocol: z
-					.enum(["UDP", "TCP"])
-					.optional()
-					.describe("Protocol to use (default: UDP)"),
+				protocol: z.enum(DnsProtocol).optional().describe("Protocol to use (default: UDP)"),
 				port: portSchema.describe("Port number (default: 53)"),
 				ipVersion: ipVersionSchema.describe(
 					"IP version (default: 4). Only for a domain resolver.",
@@ -348,10 +339,12 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 				locations: locationsSchema,
 				limit: limitSchema,
 				protocol: z
-					.enum(["ICMP", "TCP", "UDP"])
+					.enum(MtrProtocol)
 					.optional()
 					.describe("Protocol to use (default: ICMP)"),
-				port: portSchema.describe("Destination port. Applies only for the TCP and UDP protocols (default: 80)"),
+				port: portSchema.describe(
+					"Destination port. Applies only for the TCP and UDP protocols (default: 80)",
+				),
 				packets: packetsSchema.describe(
 					"Number of packets to send to each hop (default: 3)",
 				),
@@ -421,12 +414,9 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					),
 				locations: locationsSchema,
 				limit: limitSchema,
-				method: z
-					.enum(["GET", "HEAD", "OPTIONS"])
-					.optional()
-					.describe("HTTP method (default: GET)"),
+				method: z.enum(HttpRequestMethod).optional().describe("HTTP method (default: GET)"),
 				protocol: z
-					.enum(["HTTP", "HTTPS", "HTTP2"])
+					.enum(HttpProtocol)
 					.optional()
 					.describe("Protocol to use (default: HTTPS)"),
 				path: z

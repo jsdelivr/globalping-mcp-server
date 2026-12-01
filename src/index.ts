@@ -152,88 +152,18 @@ This MCP server provides access to the Globalping API, which allows you to monit
 
 Available Tools:
 
-1. ping - Perform a ping test to a target
-   Parameters:
-     - target: Domain name or IP to test (e.g., 'google.com', '1.1.1.1')
-     - locations: Array of locations using magic field syntax (e.g., ['US', 'Europe', 'AS7922', 'London+UK'])
-     - limit: Number of probes to use (default: 3 or one per location, max: 100)
-     - packets: Number of packets to send (default: 3)
-     - protocol: Protocol to use - "ICMP" or "TCP" (default: ICMP)
-     - port: Destination port, only for the TCP protocol (default: 80)
-     - ipVersion: IP version - 4 or 6 (default: 4), only for domain targets
-     - output: How much to return for each probe - "summary" or "full" (default: "full", or "summary" when the output is longer than 30000 characters)
+- ping - Measure latency, packet loss and reachability of a target
+- traceroute - Trace the network path to a target
+- dns - Resolve a DNS record, or trace the delegation path
+- mtr - Trace the path to a target with latency and packet loss for each hop
+- http - Send an HTTP request to a host
+- locations - List the locations of Globalping probes
+- limits - Show your free test allowance and credits
+- getMeasurement - Retrieve a measurement by ID
+- compareLocations - Guide on how to run measurements on the same probes
+- authStatus - Check the token and show the account it belongs to
 
-2. traceroute - Perform a traceroute test to a target
-   Parameters:
-     - target: Domain name or IP to test (e.g., 'cloudflare.com', '1.1.1.1')
-     - locations: Array of locations using magic field syntax
-     - limit: Number of probes to use (default: 3 or one per location, max: 100)
-     - protocol: Protocol to use - "ICMP", "TCP", or "UDP" (default: ICMP)
-     - port: Destination port, only for the TCP protocol (default: 80)
-     - ipVersion: IP version - 4 or 6 (default: 4), only for domain targets
-     - output: How much to return for each probe - "summary" or "full" (default: "full", or "summary" when the output is longer than 30000 characters)
-
-3. dns - Perform a DNS lookup for a domain
-   Parameters:
-     - target: Domain name to resolve (e.g., 'example.com')
-     - locations: Array of locations using magic field syntax
-     - limit: Number of probes to use (default: 3 or one per location, max: 100)
-     - queryType: DNS record type - "A", "AAAA", "ANY", "CNAME", "DNSKEY", "DS", "HTTPS", "MX", "NS", "NSEC", "PTR", "RRSIG", "SOA", "TXT", "SRV", "SVCB" (default: A)
-     - resolver: Custom resolver to use (e.g., '1.1.1.1', '8.8.8.8')
-     - trace: Trace delegation path from root servers (default: false)
-     - protocol: Protocol to use - "UDP" or "TCP" (default: UDP)
-     - port: Port number (default: 53)
-     - ipVersion: IP version - 4 or 6 (default: 4), only for a domain resolver
-     - output: How much to return for each probe - "summary" or "full" (default: "full", or "summary" when the output is longer than 30000 characters)
-
-4. mtr - Perform an MTR (My Traceroute) test to a target
-   Parameters:
-     - target: Domain name or IP to test (e.g., 'google.com', '8.8.8.8')
-     - locations: Array of locations using magic field syntax
-     - limit: Number of probes to use (default: 3 or one per location, max: 100)
-     - protocol: Protocol to use - "ICMP", "TCP", or "UDP" (default: ICMP)
-     - port: Destination port, only for the TCP and UDP protocols (default: 80)
-     - packets: Number of packets to send to each hop (default: 3)
-     - ipVersion: IP version - 4 or 6 (default: 4), only for domain targets
-     - output: How much to return for each probe - "summary" or "full" (default: "full", or "summary" when the output is longer than 30000 characters)
-
-5. http - Perform an HTTP request to a host
-   Parameters:
-     - target: Domain name or IP to test, without protocol and path (e.g., 'example.com')
-     - locations: Array of locations using magic field syntax
-     - limit: Number of probes to use (default: 3 or one per location, max: 100)
-     - method: HTTP method - "GET", "HEAD" or "OPTIONS" (default: GET)
-     - protocol: Protocol to use - "HTTP", "HTTPS" or "HTTP2" (default: HTTPS)
-     - path: Path component of the URL (e.g., '/api/v1/status')
-     - port: Port number (default: 443 for HTTPS and HTTP2, 80 for HTTP)
-     - query: Query string (e.g., 'param=value&another=123')
-     - host: Host header value (default: the target)
-     - headers: Request headers (e.g., { 'Accept-Encoding': 'br' })
-     - resolver: IP address of the DNS resolver to use (e.g., '1.1.1.1')
-     - ipVersion: IP version - 4 or 6 (default: 4), only for domain targets
-     - output: How much to return for each probe - "summary", "headers" or "full" (default: "headers", or "summary" when the output is longer than 30000 characters)
-
-6. locations - List the locations of Globalping probes
-   Parameters:
-     - country: Two-letter country code (e.g., 'US'). Optional
-   Returns countries, the biggest networks and tags, or all cities, networks and tags of one country
-
-7. limits - Show your current free test allowance and credits for the Globalping API
-   No parameters required
-   The rate limit is the free hourly allowance, not a hard cap: authenticated users with credits can run additional tests by spending one credit per test
-
-8. getMeasurement - Retrieve the current status and results of a measurement by ID
-   Parameters:
-     - id: The ID of a measurement (e.g., '01HT4DGF5ZS7B2M93QP5ZTS3DN')
-     - output: How much to return for each probe - "summary", "headers" (only for http measurements) or "full" (default: "full", "headers" for http measurements, or "summary" when the output is longer than 30000 characters)
-     - probes: Which probes to return, by their number in the output, e.g. [2, 5] (default: all probes)
-
-9. compareLocations - Guide on how to run comparison measurements using the same probes
-   No parameters required
-   Returns instructions for comparing measurements across locations
-
-10. authStatus - Check the token and show the account it belongs to
-   No parameters required
+The parameters of each tool are described in its input schema.
 
 Location Formats:
 When specifying locations, use the magic field format in an array. Examples:
