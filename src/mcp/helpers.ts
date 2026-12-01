@@ -21,7 +21,11 @@ export function formatAccountName(owner: {
 	username?: string;
 	organization?: string;
 }): string | undefined {
-	return owner.organization ? `${owner.organization} (via ${owner.username})` : owner.username;
+	if (owner.organization && owner.username) {
+		return `${owner.organization} (via ${owner.username})`;
+	}
+
+	return owner.organization ?? owner.username;
 }
 
 // Probe numbers start from 1. Without probes every probe is selected.

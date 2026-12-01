@@ -56,4 +56,8 @@ describe("formatAccountName", () => {
 			"testorg (via testuser)",
 		);
 	});
+
+	it("should return the organization without a user", () => {
+		expect(formatAccountName({ organization: "testorg" })).toBe("testorg");
+	});
 });
