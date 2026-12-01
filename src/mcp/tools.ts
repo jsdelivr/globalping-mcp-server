@@ -94,7 +94,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					.enum(["ICMP", "TCP"])
 					.optional()
 					.describe("Protocol to use (default: ICMP)"),
-				port: portSchema.describe("Port number for TCP (default: 80)"),
+				port: portSchema.describe("Destination port. Applies only for the TCP protocol (default: 80)"),
 				ipVersion: targetIpVersionSchema,
 				output: outputSchema,
 			},
@@ -167,7 +167,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					.enum(["ICMP", "TCP", "UDP"])
 					.optional()
 					.describe("Protocol to use (default: ICMP)"),
-				port: portSchema.describe("Port number for TCP (default: 80)"),
+				port: portSchema.describe("Destination port. Applies only for the TCP protocol (default: 80)"),
 				ipVersion: targetIpVersionSchema,
 				output: outputSchema,
 			},
@@ -354,7 +354,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					.enum(["ICMP", "TCP", "UDP"])
 					.optional()
 					.describe("Protocol to use (default: ICMP)"),
-				port: portSchema.describe("Port number for TCP/UDP (default: 80)"),
+				port: portSchema.describe("Destination port. Applies only for the TCP and UDP protocols (default: 80)"),
 				packets: packetsSchema.describe(
 					"Number of packets to send to each hop (default: 3)",
 				),
