@@ -19,6 +19,8 @@ export const GLOBALPING_API = {
 	},
 };
 
+export const REQUEST_TIMEOUT_MS = 10_000;
+
 export const HTTP_STATUS = {
 	UNAUTHORIZED: 401,
 	FORBIDDEN: 403,

@@ -3,7 +3,7 @@
  */
 import { Hono } from "hono";
 import { html } from "hono/html";
-import { GLOBALPING_AUTH } from "./config";
+import { GLOBALPING_AUTH, REQUEST_TIMEOUT_MS } from "./config";
 import { layout, manualRedirectPage } from "./ui";
 import { createPKCECodes, generateRandomString, isTrustedRedirectUri } from "./lib";
 import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
@@ -33,6 +33,7 @@ async function getUserData(accessToken: string): Promise<any> {
 	const userInfoResponse = await fetch(GLOBALPING_AUTH.INTROSPECT_URL, {
 		method: "POST",
 		body: params,
+		signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 	});
 
 	if (userInfoResponse.ok) {
@@ -246,6 +247,7 @@ app.get("/auth/callback", async (c) => {
 				"Content-Type": "application/x-www-form-urlencoded",
 				Accept: "application/json",
 			},
+			signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 		});
 
 		if (!tokenResponse.ok) {

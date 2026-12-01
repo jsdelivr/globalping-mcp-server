@@ -2,7 +2,7 @@
  * Globalping API client wrapper for the official globalping library
  * Centralizes API communication and error handling
  */
-import { GLOBALPING_API, GLOBALPING_AUTH } from "../config";
+import { GLOBALPING_API, GLOBALPING_AUTH, REQUEST_TIMEOUT_MS } from "../config";
 import type { MeasurementOptions, CreateMeasurementResponse } from "../types";
 import type { GlobalpingMCP } from "../index";
 import { Globalping, type MeasurementResponse, type TypedMeasurementRequest } from "globalping";
@@ -33,7 +33,7 @@ export async function createMeasurement(
 ): Promise<CreateMeasurementResponse> {
 	validateToken(token);
 
-	const globalping = new Globalping({ auth: token });
+	const globalping = new Globalping({ auth: token, timeout: REQUEST_TIMEOUT_MS });
 	const result = await globalping.createMeasurement(options);
 
 	if (!result.ok) {
@@ -63,7 +63,7 @@ export async function pollMeasurementResult(
 ): Promise<MeasurementResponse> {
 	validateToken(token);
 
-	const globalping = new Globalping({ auth: token });
+	const globalping = new Globalping({ auth: token, timeout: REQUEST_TIMEOUT_MS });
 	const result = await globalping.awaitMeasurement(
 		measurementId,
 		signal ? { signal } : undefined,
@@ -134,7 +134,7 @@ export async function getMeasurement(
 ): Promise<MeasurementResponse> {
 	validateToken(token);
 
-	const globalping = new Globalping({ auth: token });
+	const globalping = new Globalping({ auth: token, timeout: REQUEST_TIMEOUT_MS });
 	const result = await globalping.getMeasurement(measurementId);
 
 	if (!result.ok) {
@@ -157,6 +157,7 @@ export async function introspectToken(
 	const response = await fetch(GLOBALPING_AUTH.INTROSPECT_URL, {
 		method: "POST",
 		body: new URLSearchParams({ token }),
+		signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 	});
 
 	if (!response.ok) {
@@ -176,7 +177,7 @@ export async function getLocations(token: string): Promise<any> {
 
 	console.log(`API Call: Calling ${GLOBALPING_API.BASE_URL}${GLOBALPING_API.ENDPOINTS.PROBES}`);
 
-	const globalping = new Globalping({ auth: token });
+	const globalping = new Globalping({ auth: token, timeout: REQUEST_TIMEOUT_MS });
 	const result = await globalping.listProbes();
 
 	if (!result.ok) {
@@ -199,7 +200,7 @@ export async function getRateLimits(agent: GlobalpingMCP, token: string): Promis
 
 	console.log(`API Call: Calling ${GLOBALPING_API.BASE_URL}${GLOBALPING_API.ENDPOINTS.LIMITS}`);
 
-	const globalping = new Globalping({ auth: token });
+	const globalping = new Globalping({ auth: token, timeout: REQUEST_TIMEOUT_MS });
 	const result = await globalping.getLimits();
 
 	if (!result.ok) {
