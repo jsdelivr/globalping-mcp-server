@@ -134,7 +134,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 						locations: parsedLocations,
 						limit,
 						measurementOptions: {
-							packets: packets || 3,
+							packets,
 							protocol,
 							port,
 							ipVersion,
@@ -206,7 +206,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 						limit,
 						measurementOptions: {
 							protocol: protocol as any,
-							port: port ?? 80,
+							port,
 							ipVersion,
 						},
 					},
@@ -295,10 +295,10 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 						limit,
 						measurementOptions: {
 							query: {
-								type: queryType || "A",
+								type: queryType,
 							},
 							resolver,
-							trace: trace || false,
+							trace,
 							protocol,
 							port,
 							ipVersion,
@@ -376,8 +376,8 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 						limit,
 						measurementOptions: {
 							protocol: protocol as any,
-							port: port ?? 80,
-							packets: packets || 3,
+							port,
+							packets,
 							ipVersion,
 						},
 					},
@@ -480,8 +480,6 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 				const token = getToken();
 				const parsedLocations = parseLocations(locations);
 
-				protocol = protocol ?? "HTTPS";
-
 				const result = await runMeasurement(
 					{
 						type: "http",
@@ -497,8 +495,8 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 								headers,
 							},
 							resolver,
-							protocol: protocol,
-							port: port ?? (protocol === "HTTP" ? 80 : 443),
+							protocol,
+							port,
 							ipVersion,
 						},
 					},

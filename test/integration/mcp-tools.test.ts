@@ -637,7 +637,6 @@ describe("MCP Tools Integration", () => {
 			await call("ping", { target: "google.com", protocol: "TCP", port: 443, ipVersion: 6 });
 
 			expect(mockAPI.createdMeasurements[0].measurementOptions).toEqual({
-				packets: 3,
 				protocol: "TCP",
 				port: 443,
 				ipVersion: 6,
@@ -648,15 +647,8 @@ describe("MCP Tools Integration", () => {
 			await call("traceroute", { target: "google.com", ipVersion: 6 });
 			await call("mtr", { target: "google.com", ipVersion: 6 });
 
-			expect(mockAPI.createdMeasurements[0].measurementOptions).toEqual({
-				port: 80,
-				ipVersion: 6,
-			});
-			expect(mockAPI.createdMeasurements[1].measurementOptions).toEqual({
-				port: 80,
-				packets: 3,
-				ipVersion: 6,
-			});
+			expect(mockAPI.createdMeasurements[0].measurementOptions).toEqual({ ipVersion: 6 });
+			expect(mockAPI.createdMeasurements[1].measurementOptions).toEqual({ ipVersion: 6 });
 		});
 
 		it("should send the dns options to the API", async () => {
@@ -669,9 +661,8 @@ describe("MCP Tools Integration", () => {
 			});
 
 			expect(mockAPI.createdMeasurements[0].measurementOptions).toEqual({
-				query: { type: "A" },
+				query: {},
 				resolver: "dns.google",
-				trace: false,
 				protocol: "TCP",
 				port: 5353,
 				ipVersion: 6,
@@ -696,7 +687,6 @@ describe("MCP Tools Integration", () => {
 				},
 				resolver: "1.1.1.1",
 				protocol: "HTTP2",
-				port: 443,
 				ipVersion: 6,
 			});
 		});
