@@ -172,7 +172,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 						locations: parsedLocations,
 						limit,
 						measurementOptions: {
-							protocol: protocol as any,
+							protocol,
 							port,
 							ipVersion,
 						},
@@ -330,7 +330,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 						locations: parsedLocations,
 						limit,
 						measurementOptions: {
-							protocol: protocol as any,
+							protocol,
 							port,
 							packets,
 							ipVersion,

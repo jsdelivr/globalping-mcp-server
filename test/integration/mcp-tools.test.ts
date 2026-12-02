@@ -643,12 +643,28 @@ describe("MCP Tools Integration", () => {
 			});
 		});
 
-		it("should send the ip version of traceroute and mtr to the API", async () => {
-			await call("traceroute", { target: "google.com", ipVersion: 6 });
-			await call("mtr", { target: "google.com", ipVersion: 6 });
+		it("should send the traceroute options to the API", async () => {
+			await call("traceroute", {
+				target: "google.com",
+				protocol: "TCP",
+				port: 443,
+				ipVersion: 6,
+			});
 
-			expect(mockAPI.createdMeasurements[0].measurementOptions).toEqual({ ipVersion: 6 });
-			expect(mockAPI.createdMeasurements[1].measurementOptions).toEqual({ ipVersion: 6 });
+			expect(mockAPI.createdMeasurements[0].measurementOptions).toEqual({
+				protocol: "TCP",
+				port: 443,
+				ipVersion: 6,
+			});
+		});
+
+		it("should send the mtr options to the API", async () => {
+			await call("mtr", { target: "google.com", packets: 5, ipVersion: 6 });
+
+			expect(mockAPI.createdMeasurements[0].measurementOptions).toEqual({
+				packets: 5,
+				ipVersion: 6,
+			});
 		});
 
 		it("should send the dns options to the API", async () => {
@@ -658,10 +674,13 @@ describe("MCP Tools Integration", () => {
 				protocol: "TCP",
 				port: 5353,
 				ipVersion: 6,
+				queryType: "AAAA",
+				trace: true,
 			});
 
 			expect(mockAPI.createdMeasurements[0].measurementOptions).toEqual({
-				query: {},
+				query: { type: "AAAA" },
+				trace: true,
 				resolver: "dns.google",
 				protocol: "TCP",
 				port: 5353,
