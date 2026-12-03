@@ -3,15 +3,15 @@
  * Tests Origin and Host header validation for DNS rebinding attack prevention
  */
 
-import { describe, it, expect } from "vitest";
-import {
-	validateOrigin,
-	validateHost,
-	getCorsOptions,
-	getMatchingOrigin,
-	getCorsOptionsForRequest,
-} from "../../../src/lib/security";
+import { describe, expect, it } from "vitest";
 import { CORS_CONFIG } from "../../../src/config";
+import {
+	getCorsOptions,
+	getCorsOptionsForRequest,
+	getMatchingOrigin,
+	validateHost,
+	validateOrigin,
+} from "../../../src/lib/security";
 
 describe("validateOrigin", () => {
 	describe("valid origins", () => {

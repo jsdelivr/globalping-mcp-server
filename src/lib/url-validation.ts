@@ -1,7 +1,7 @@
 /**
  * URL validation utilities
  */
-import { STANDARD_PROTOCOLS, EXCEPTION_HOSTS } from "../config";
+import { EXCEPTION_HOSTS, STANDARD_PROTOCOLS } from "../config";
 
 /**
  * Check if a URL is a deep link

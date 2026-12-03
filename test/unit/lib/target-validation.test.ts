@@ -1,14 +1,14 @@
 /**
  * Tests for lib/target-validation.ts
  */
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-	isPrivateIPv4,
-	isPrivateIPv6,
-	isLoopbackIPv4,
-	isLoopbackIPv6,
 	isLinkLocalIPv4,
 	isLocalhostDomain,
+	isLoopbackIPv4,
+	isLoopbackIPv6,
+	isPrivateIPv4,
+	isPrivateIPv6,
 	isPublicTarget,
 } from "../../../src/lib/target-validation";
 

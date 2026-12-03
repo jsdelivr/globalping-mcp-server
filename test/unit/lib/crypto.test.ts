@@ -1,8 +1,8 @@
 /**
  * Tests for lib/crypto.ts
  */
-import { describe, it, expect } from "vitest";
-import { generateRandomString, createPKCECodes } from "../../../src/lib/crypto";
+import { describe, expect, it } from "vitest";
+import { createPKCECodes, generateRandomString } from "../../../src/lib/crypto";
 
 describe("generateRandomString", () => {
 	it("should generate string of requested length", () => {
