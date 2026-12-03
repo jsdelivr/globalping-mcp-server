@@ -2,19 +2,16 @@ import { z } from "zod";
 
 type ApiOption = { description: string; default?: string | number | boolean };
 
-// Returns the description of an API option, with its default value.
 export function describeOption({ description, default: value }: ApiOption): string {
 	return value === undefined ? description.trim() : `${description.trim()} Default: ${value}.`;
 }
 
-// Returns the schema of an API option with a fixed set of values.
 export function enumOption<const T extends readonly [string | number, ...(string | number)[]]>(
 	option: ApiOption & { enum: T },
 ) {
 	return z.literal(option.enum).optional().describe(describeOption(option));
 }
 
-// Returns the schema of an integer API option, with its limits.
 export function integerOption(option: ApiOption & { minimum: number; maximum: number }) {
 	return z
 		.number()

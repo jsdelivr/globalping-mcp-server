@@ -2,9 +2,14 @@
  * Globalping API client wrapper for the official globalping library
  * Centralizes API communication and error handling
  */
+
+import {
+	type CreateMeasurementResponse,
+	Globalping,
+	type MeasurementResponse,
+	type TypedMeasurementRequest,
+} from "globalping";
 import { GLOBALPING_API, GLOBALPING_AUTH, REQUEST_TIMEOUT_MS } from "../config";
-import type { MeasurementOptions, CreateMeasurementResponse } from "../types";
-import { Globalping, type MeasurementResponse, type TypedMeasurementRequest } from "globalping";
 
 /**
  * Validate token is present
@@ -79,7 +84,7 @@ export async function pollMeasurementResult(
  * @returns The complete measurement results
  */
 export async function runMeasurement(
-	options: MeasurementOptions,
+	options: TypedMeasurementRequest,
 	token: string,
 	signal?: AbortSignal,
 ): Promise<MeasurementResponse> {
@@ -98,7 +103,7 @@ export async function runMeasurement(
 		options.limit = GLOBALPING_API.MAX_LIMIT;
 	}
 
-	const result = await createMeasurement(options as TypedMeasurementRequest, token);
+	const result = await createMeasurement(options, token);
 
 	try {
 		return await pollMeasurementResult(result.id, token, signal);
