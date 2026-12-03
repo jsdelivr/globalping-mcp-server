@@ -633,81 +633,72 @@ describe("MCP Tools Integration", () => {
 			expect(mockAPI.createdMeasurements[0].limit).toBe(2);
 		});
 
-		it("should send the ping options to the API", async () => {
-			await call("ping", { target: "google.com", protocol: "TCP", port: 443, ipVersion: 6 });
-
-			expect(mockAPI.createdMeasurements[0].measurementOptions).toEqual({
-				protocol: "TCP",
-				port: 443,
-				ipVersion: 6,
-			});
-		});
-
-		it("should send the traceroute options to the API", async () => {
-			await call("traceroute", {
-				target: "google.com",
-				protocol: "TCP",
-				port: 443,
-				ipVersion: 6,
-			});
-
-			expect(mockAPI.createdMeasurements[0].measurementOptions).toEqual({
-				protocol: "TCP",
-				port: 443,
-				ipVersion: 6,
-			});
-		});
-
-		it("should send the mtr options to the API", async () => {
-			await call("mtr", { target: "google.com", packets: 5, ipVersion: 6 });
-
-			expect(mockAPI.createdMeasurements[0].measurementOptions).toEqual({
-				packets: 5,
-				ipVersion: 6,
-			});
-		});
-
-		it("should send the dns options to the API", async () => {
-			await call("dns", {
-				target: "google.com",
-				resolver: "dns.google",
-				protocol: "TCP",
-				port: 5353,
-				ipVersion: 6,
-				queryType: "AAAA",
-				trace: true,
-			});
-
-			expect(mockAPI.createdMeasurements[0].measurementOptions).toEqual({
-				query: { type: "AAAA" },
-				trace: true,
-				resolver: "dns.google",
-				protocol: "TCP",
-				port: 5353,
-				ipVersion: 6,
-			});
-		});
-
-		it("should send the http options to the API", async () => {
-			await call("http", {
-				target: "example.com",
-				protocol: "HTTP2",
-				host: "example.org",
-				headers: { "Accept-Encoding": "br" },
-				resolver: "1.1.1.1",
-				ipVersion: 6,
-			});
-
-			expect(mockAPI.createdMeasurements[0].measurementOptions).toEqual({
-				request: {
-					method: "GET",
+		it.each([
+			[
+				"ping",
+				{ packets: 5, protocol: "TCP", port: 443, ipVersion: 6 },
+				{ packets: 5, protocol: "TCP", port: 443, ipVersion: 6 },
+			],
+			[
+				"traceroute",
+				{ protocol: "TCP", port: 443, ipVersion: 6 },
+				{ protocol: "TCP", port: 443, ipVersion: 6 },
+			],
+			[
+				"mtr",
+				{ packets: 5, protocol: "TCP", port: 443, ipVersion: 6 },
+				{ packets: 5, protocol: "TCP", port: 443, ipVersion: 6 },
+			],
+			[
+				"dns",
+				{
+					queryType: "AAAA",
+					resolver: "dns.google",
+					trace: true,
+					protocol: "TCP",
+					port: 5353,
+					ipVersion: 6,
+				},
+				{
+					query: { type: "AAAA" },
+					resolver: "dns.google",
+					trace: true,
+					protocol: "TCP",
+					port: 5353,
+					ipVersion: 6,
+				},
+			],
+			[
+				"http",
+				{
+					method: "HEAD",
+					path: "/status",
+					query: "full=1",
 					host: "example.org",
 					headers: { "Accept-Encoding": "br" },
+					resolver: "1.1.1.1",
+					protocol: "HTTP2",
+					port: 8443,
+					ipVersion: 6,
 				},
-				resolver: "1.1.1.1",
-				protocol: "HTTP2",
-				ipVersion: 6,
-			});
+				{
+					request: {
+						method: "HEAD",
+						path: "/status",
+						query: "full=1",
+						host: "example.org",
+						headers: { "Accept-Encoding": "br" },
+					},
+					resolver: "1.1.1.1",
+					protocol: "HTTP2",
+					port: 8443,
+					ipVersion: 6,
+				},
+			],
+		])("should send all %s options to the API", async (name, args, options) => {
+			await call(name, { target: "google.com", ...args });
+
+			expect(mockAPI.createdMeasurements[0].measurementOptions).toStrictEqual(options);
 		});
 
 		it.each([

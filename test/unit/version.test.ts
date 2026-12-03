@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import packageJson from "../../package.json";
+import { describe, expect, it } from "vitest";
 import geminiExtension from "../../gemini-extension.json";
+import packageJson from "../../package.json";
 import serverJson from "../../server.json";
 
 describe("version", () => {
