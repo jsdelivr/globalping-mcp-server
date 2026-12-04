@@ -141,7 +141,7 @@ This approach allows for direct side-by-side comparisons of different targets us
 				annotations: {
 					readOnlyHint: true,
 					destructiveHint: false,
-					openWorldHint: true,
+					openWorldHint: false,
 				},
 				outputSchema: {
 					authenticated: z.boolean(),

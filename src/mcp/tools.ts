@@ -510,7 +510,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 			annotations: {
 				readOnlyHint: true,
 				destructiveHint: false,
-				openWorldHint: true,
+				openWorldHint: false,
 			},
 			outputSchema: {
 				authenticated: z.boolean(),
