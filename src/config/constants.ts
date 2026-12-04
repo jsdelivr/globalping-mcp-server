@@ -1,6 +1,7 @@
 /**
  * Centralized application constants
  */
+import { version } from "../../package.json";
 
 export const GLOBALPING_API = {
 	BASE_URL: "https://api.globalping.io/v1",
@@ -44,7 +45,7 @@ export const OAUTH_CONFIG = {
 
 export const MCP_CONFIG = {
 	NAME: "Globalping MCP",
-	VERSION: "1.0.2",
+	VERSION: version,
 	ICONS: [],
 	WEBSITE_URL: "https://www.globalping.io",
 	ROUTES: {

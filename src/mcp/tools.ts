@@ -1,6 +1,13 @@
 /**
  * Globalping MCP Tools Registration
  */
+import {
+	MeasurementDnsOptionsSchema,
+	MeasurementHttpOptionsSchema,
+	MeasurementMtrOptionsSchema,
+	MeasurementPingOptionsSchema,
+	MeasurementTracerouteOptionsSchema,
+} from "globalping";
 import { z } from "zod";
 import {
 	getLocations,
@@ -15,34 +22,21 @@ import { isPublicTarget } from "../lib";
 import { formatMeasurement } from "./format";
 import { formatLocations } from "./format-locations";
 import { formatAccountName, parseLocations } from "./helpers";
+import {
+	describeOption,
+	enumOption,
+	integerOption,
+	limitSchema,
+	locationsSchema,
+	outputSchema,
+} from "./schemas";
 
-const locationsSchema = z
-	.union([z.array(z.string()), z.string()])
-	.optional()
-	.describe(
-		"Where to run the test from: a location or an array of locations. A location is a continent name ('Europe'), country ('US'), US state ('US-NY'), city ('London+UK'), network or ASN ('Comcast', 'AS7922'), cloud region ('aws-eu-west-1') or tag ('eyeball-network' for end-user networks, 'datacenter-network'). Use '+' to join up to 4 conditions that must all match: 'Berlin+DE+eyeball-network'. Probes are split between the locations of an array. Without locations, or with 'world', probes are picked from all over the world. Use the ID of a previous measurement, alone, to run on the same probes.",
-	);
-const limitSchema = z
-	.number()
-	.int()
-	.min(1)
-	.max(100)
-	.optional()
-	.describe(
-		"Number of probes to use (default: 3 or one per location, max: 100). Higher limits provide more diverse results when using 'world' location.",
-	);
-const outputSchema = z
-	.enum(["summary", "full"])
-	.optional()
-	.describe(
-		"How much to return for each probe. 'full': all parsed details of every probe. 'summary': one line per probe. Default: 'full', or 'summary' when the full output is longer than 30000 characters.",
-	);
-const packetsSchema = z.number().int().min(1).max(16).optional();
-const portSchema = z.number().int().min(0).max(65535).optional();
-const ipVersionSchema = z.literal([4, 6]).optional();
-const targetIpVersionSchema = ipVersionSchema.describe(
-	"IP version (default: 4). Only for domain targets.",
-);
+const pingOptions = MeasurementPingOptionsSchema.properties;
+const tracerouteOptions = MeasurementTracerouteOptionsSchema.properties;
+const dnsOptions = MeasurementDnsOptionsSchema.properties;
+const mtrOptions = MeasurementMtrOptionsSchema.properties;
+const httpOptions = MeasurementHttpOptionsSchema.properties;
+const httpRequestOptions = httpOptions.request.properties;
 
 /**
  * Helper to wrap tool execution with error handling
@@ -89,13 +83,10 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					),
 				locations: locationsSchema,
 				limit: limitSchema,
-				packets: packetsSchema.describe("Number of packets to send (default: 3)"),
-				protocol: z
-					.enum(["ICMP", "TCP"])
-					.optional()
-					.describe("Protocol to use (default: ICMP)"),
-				port: portSchema.describe("Destination port. Applies only for the TCP protocol (default: 80)"),
-				ipVersion: targetIpVersionSchema,
+				packets: integerOption(pingOptions.packets),
+				protocol: enumOption(pingOptions.protocol),
+				port: integerOption(pingOptions.port),
+				ipVersion: enumOption(pingOptions.ipVersion),
 				output: outputSchema,
 			},
 		},
@@ -122,7 +113,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 						locations: parsedLocations,
 						limit,
 						measurementOptions: {
-							packets: packets || 3,
+							packets,
 							protocol,
 							port,
 							ipVersion,
@@ -162,12 +153,9 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					),
 				locations: locationsSchema,
 				limit: limitSchema,
-				protocol: z
-					.enum(["ICMP", "TCP", "UDP"])
-					.optional()
-					.describe("Protocol to use (default: ICMP)"),
-				port: portSchema.describe("Destination port. Applies only for the TCP protocol (default: 80)"),
-				ipVersion: targetIpVersionSchema,
+				protocol: enumOption(tracerouteOptions.protocol),
+				port: integerOption(tracerouteOptions.port),
+				ipVersion: enumOption(tracerouteOptions.ipVersion),
 				output: outputSchema,
 			},
 		},
@@ -191,8 +179,8 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 						locations: parsedLocations,
 						limit,
 						measurementOptions: {
-							protocol: protocol as any,
-							port: port ?? 80,
+							protocol,
+							port,
 							ipVersion,
 						},
 					},
@@ -229,43 +217,15 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					),
 				locations: locationsSchema,
 				limit: limitSchema,
-				queryType: z
-					.enum([
-						"A",
-						"AAAA",
-						"ANY",
-						"CNAME",
-						"DNSKEY",
-						"DS",
-						"HTTPS",
-						"MX",
-						"NS",
-						"NSEC",
-						"PTR",
-						"RRSIG",
-						"SOA",
-						"TXT",
-						"SRV",
-						"SVCB",
-					])
-					.optional()
-					.describe("DNS record type (default: A)"),
+				queryType: enumOption(dnsOptions.query.properties.type),
 				resolver: z
 					.string()
 					.optional()
 					.describe("Custom resolver to use (e.g., '1.1.1.1', '8.8.8.8')"),
-				trace: z
-					.boolean()
-					.optional()
-					.describe("Trace delegation path from root servers (default: false)"),
-				protocol: z
-					.enum(["UDP", "TCP"])
-					.optional()
-					.describe("Protocol to use (default: UDP)"),
-				port: portSchema.describe("Port number (default: 53)"),
-				ipVersion: ipVersionSchema.describe(
-					"IP version (default: 4). Only for a domain resolver.",
-				),
+				trace: z.boolean().optional().describe(describeOption(dnsOptions.trace)),
+				protocol: enumOption(dnsOptions.protocol),
+				port: integerOption(dnsOptions.port),
+				ipVersion: enumOption(dnsOptions.ipVersion),
 				output: outputSchema,
 			},
 		},
@@ -304,10 +264,10 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 						limit,
 						measurementOptions: {
 							query: {
-								type: queryType || "A",
+								type: queryType,
 							},
 							resolver,
-							trace: trace || false,
+							trace,
 							protocol,
 							port,
 							ipVersion,
@@ -347,15 +307,10 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					),
 				locations: locationsSchema,
 				limit: limitSchema,
-				protocol: z
-					.enum(["ICMP", "TCP", "UDP"])
-					.optional()
-					.describe("Protocol to use (default: ICMP)"),
-				port: portSchema.describe("Destination port. Applies only for the TCP and UDP protocols (default: 80)"),
-				packets: packetsSchema.describe(
-					"Number of packets to send to each hop (default: 3)",
-				),
-				ipVersion: targetIpVersionSchema,
+				protocol: enumOption(mtrOptions.protocol),
+				port: integerOption(mtrOptions.port),
+				packets: integerOption(mtrOptions.packets),
+				ipVersion: enumOption(mtrOptions.ipVersion),
 				output: outputSchema,
 			},
 		},
@@ -382,9 +337,9 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 						locations: parsedLocations,
 						limit,
 						measurementOptions: {
-							protocol: protocol as any,
-							port: port ?? 80,
-							packets: packets || 3,
+							protocol,
+							port,
+							packets,
 							ipVersion,
 						},
 					},
@@ -422,36 +377,25 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 				locations: locationsSchema,
 				limit: limitSchema,
 				method: z
-					.enum(["GET", "HEAD", "OPTIONS"])
+					.enum(httpRequestOptions.method.enum)
 					.optional()
 					.describe("HTTP method (default: GET)"),
-				protocol: z
-					.enum(["HTTP", "HTTPS", "HTTP2"])
-					.optional()
-					.describe("Protocol to use (default: HTTPS)"),
-				path: z
-					.string()
-					.optional()
-					.describe("Path component of the URL (e.g., '/api/v1/status')"),
-				port: portSchema.describe(
-					"Port number (default: 443 for HTTPS and HTTP2, 80 for HTTP)",
-				),
-				query: z
-					.string()
-					.optional()
-					.describe("Query string (e.g., 'param=value&another=123')"),
-				host: z.string().optional().describe("Host header value (default: the target)"),
+				protocol: enumOption(httpOptions.protocol),
+				path: z.string().optional().describe(describeOption(httpRequestOptions.path)),
+				port: integerOption(httpOptions.port),
+				query: z.string().optional().describe(describeOption(httpRequestOptions.query)),
+				host: z.string().optional().describe(describeOption(httpRequestOptions.host)),
 				headers: z
 					.record(z.string(), z.string())
 					.optional()
 					.describe(
-						"Request headers (e.g., { 'Accept-Encoding': 'br' }). Use 'host' to set the Host header. The probe always sends its own User-Agent. Headers are public: anyone with the measurement ID can read them, so do not send credentials.",
+						`${describeOption(httpRequestOptions.headers)} Headers are public: anyone with the measurement ID can read them, so do not send credentials.`,
 					),
 				resolver: z
 					.string()
 					.optional()
 					.describe("IP address of the DNS resolver to use (e.g., '1.1.1.1')"),
-				ipVersion: targetIpVersionSchema,
+				ipVersion: enumOption(httpOptions.ipVersion),
 				output: z
 					.enum(["summary", "headers", "full"])
 					.optional()
@@ -490,8 +434,6 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 				const token = getToken();
 				const parsedLocations = parseLocations(locations);
 
-				protocol = protocol ?? "HTTPS";
-
 				const result = await runMeasurement(
 					{
 						type: "http",
@@ -507,8 +449,8 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 								headers,
 							},
 							resolver,
-							protocol: protocol,
-							port: port ?? (protocol === "HTTP" ? 80 : 443),
+							protocol,
+							port,
 							ipVersion,
 						},
 					},

@@ -1,17 +1,18 @@
 /**
  * Tests for api/client.ts (using official globalping library)
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+
+import type { TypedMeasurementRequest } from "globalping";
 import { Globalping } from "globalping";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	createMeasurement,
+	getLocations,
 	getMeasurement,
+	getRateLimits,
 	pollMeasurementResult,
 	runMeasurement,
-	getLocations,
-	getRateLimits,
 } from "../../../src/api/client";
-import type { MeasurementOptions } from "../../../src/types";
 
 // Mock the Globalping module
 vi.mock("globalping");
@@ -254,7 +255,7 @@ describe("runMeasurement", () => {
 	});
 
 	it("should create and await measurement successfully", async () => {
-		const options: MeasurementOptions = {
+		const options: TypedMeasurementRequest = {
 			type: "ping",
 			target: "google.com",
 		};
@@ -294,7 +295,7 @@ describe("runMeasurement", () => {
 	});
 
 	it("should set default limit if not specified", async () => {
-		const options: MeasurementOptions = {
+		const options: TypedMeasurementRequest = {
 			type: "ping",
 			target: "google.com",
 		};
@@ -357,7 +358,7 @@ describe("runMeasurement", () => {
 	});
 
 	it("should cap limit at maximum", async () => {
-		const options: MeasurementOptions = {
+		const options: TypedMeasurementRequest = {
 			type: "ping",
 			target: "google.com",
 			limit: 200,
@@ -397,7 +398,7 @@ describe("runMeasurement", () => {
 	});
 
 	it("should set limit to default if below 1", async () => {
-		const options: MeasurementOptions = {
+		const options: TypedMeasurementRequest = {
 			type: "ping",
 			target: "google.com",
 			limit: 0,

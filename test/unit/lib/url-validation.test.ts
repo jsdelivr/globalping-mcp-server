@@ -1,8 +1,8 @@
 /**
  * Tests for lib/url-validation.ts
  */
-import { describe, it, expect } from "vitest";
-import { isDeepLink, isLocalhost, isExceptionHost } from "../../../src/lib/url-validation";
+import { describe, expect, it } from "vitest";
+import { isDeepLink, isExceptionHost, isLocalhost } from "../../../src/lib/url-validation";
 
 describe("isDeepLink", () => {
 	it("should return false for http URL", () => {

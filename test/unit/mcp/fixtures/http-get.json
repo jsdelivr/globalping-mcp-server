@@ -29,12 +29,8 @@
 				"longitude": 12.37,
 				"latitude": 50.48,
 				"network": "Hetzner Online",
-				"tags": [
-					"datacenter-network"
-				],
-				"resolvers": [
-					"private"
-				]
+				"tags": ["datacenter-network"],
+				"resolvers": ["private"]
 			},
 			"result": {
 				"status": "finished",
@@ -101,12 +97,8 @@
 				"longitude": 24.94,
 				"latitude": 60.17,
 				"network": "Hetzner Online",
-				"tags": [
-					"datacenter-network"
-				],
-				"resolvers": [
-					"private"
-				]
+				"tags": ["datacenter-network"],
+				"resolvers": ["private"]
 			},
 			"result": {
 				"status": "finished",

@@ -1,5 +1,6 @@
 import { SELF } from "cloudflare:test";
 import { expect } from "vitest";
+import { version } from "../../package.json";
 
 const parseResponse = async (response: Response) => {
 	const text = await response.text();
@@ -36,7 +37,7 @@ export const exerciseStreamableHTTP = async (path: "/mcp" | "/streamable-http", 
 	expect(initializeMessage).toMatchObject({
 		jsonrpc: "2.0",
 		id: 1,
-		result: { serverInfo: { name: "Globalping MCP" } },
+		result: { serverInfo: { name: "Globalping MCP", version } },
 	});
 	const sessionId = initializeResponse.headers.get("Mcp-Session-Id");
 	expect(sessionId).toBeTruthy();
@@ -47,10 +48,7 @@ export const exerciseStreamableHTTP = async (path: "/mcp" | "/streamable-http", 
 	);
 	expect(initializedResponse.status).toBe(202);
 
-	const toolsResponse = await send(
-		{ jsonrpc: "2.0", id: 2, method: "tools/list" },
-		sessionId!,
-	);
+	const toolsResponse = await send({ jsonrpc: "2.0", id: 2, method: "tools/list" }, sessionId!);
 	expect(toolsResponse.status).toBe(200);
 	const toolsMessage = await parseResponse(toolsResponse);
 	expect(toolsMessage).toMatchObject({ jsonrpc: "2.0", id: 2 });

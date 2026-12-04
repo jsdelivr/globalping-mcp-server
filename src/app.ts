@@ -1,14 +1,15 @@
 /**
  * Web routes for OAuth authentication flow
  */
+
+import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import { Hono } from "hono";
 import { html } from "hono/html";
-import { GLOBALPING_AUTH, REQUEST_TIMEOUT_MS } from "./config";
-import { layout, manualRedirectPage } from "./ui";
-import { createPKCECodes, generateRandomString, isTrustedRedirectUri } from "./lib";
-import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
-import type { StateData, GlobalpingEnv, GlobalpingOAuthTokenResponse } from "./types";
 import geminiExtension from "../gemini-extension.json";
+import { GLOBALPING_AUTH, REQUEST_TIMEOUT_MS } from "./config";
+import { createPKCECodes, generateRandomString, isTrustedRedirectUri } from "./lib";
+import type { GlobalpingEnv, GlobalpingOAuthTokenResponse, StateData } from "./types";
+import { layout, manualRedirectPage } from "./ui";
 
 const GLOBALPING_REPOSITORY_URL = "https://github.com/jsdelivr/globalping-mcp-server";
 

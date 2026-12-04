@@ -4,8 +4,8 @@
  * These tests verify OAuth route handling using SELF fetcher
  * to test the complete request/response cycle through the Worker.
  */
-import { SELF, env, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
-import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import { env, runDurableObjectAlarm, runInDurableObject, SELF } from "cloudflare:test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withGrantStore } from "../../src/auth";
 import { exerciseLegacySSE } from "./sse";
 import { exerciseStreamableHTTP } from "./streamable-http";
@@ -222,11 +222,7 @@ describe("OAuth Routes Integration", () => {
 	it("supports the legacy SSE transport with an OAuth access token", async () => {
 		const clientId = await registerPublicClient();
 		const code = await authorizeClient(clientId, "https://localhost/sse");
-		const tokenResponse = await requestToken(
-			clientId,
-			{ code },
-			"https://localhost/sse",
-		);
+		const tokenResponse = await requestToken(clientId, { code }, "https://localhost/sse");
 		expect(tokenResponse.status).toBe(200);
 		const tokens = (await tokenResponse.json()) as { access_token: string };
 
@@ -319,8 +315,7 @@ describe("OAuth Routes Integration", () => {
 				authorization_servers: [`${protocol}://localhost`],
 				scopes_supported: ["measurements"],
 			});
-		},
-		);
+		});
 	});
 
 	describe("Authorization Endpoint", () => {
@@ -524,7 +519,10 @@ describe("OAuth Routes Integration", () => {
 			return { status: response.status, ...body };
 		};
 
-		const moveGrantToKV = async (store: ReturnType<typeof env.GRANT_STORE.get>, grantKey: string) => {
+		const moveGrantToKV = async (
+			store: ReturnType<typeof env.GRANT_STORE.get>,
+			grantKey: string,
+		) => {
 			await env.OAUTH_KV.put(grantKey, (await store.read(grantKey)) as string);
 			await runInDurableObject(store, (_instance, state) => state.storage.deleteAll());
 		};
@@ -590,7 +588,9 @@ describe("OAuth Routes Integration", () => {
 			await second.get(key);
 			await first.put(key, "2");
 
-			await expect(second.put(key, "3")).rejects.toMatchObject({ code: "temporarily_unavailable" });
+			await expect(second.put(key, "3")).rejects.toMatchObject({
+				code: "temporarily_unavailable",
+			});
 			expect(await second.get(key)).toBe("2");
 		});
 
@@ -598,7 +598,10 @@ describe("OAuth Routes Integration", () => {
 			const store = env.GRANT_STORE.get(env.GRANT_STORE.idFromName("expiry_user"));
 			await store.write("grant:expiry_user:live", "{}", Date.now() + 60_000);
 			await runInDurableObject(store, (_instance, state) =>
-				state.storage.put("grant:expiry_user:old", { value: "{}", expiresAt: Date.now() - 1 }),
+				state.storage.put("grant:expiry_user:old", {
+					value: "{}",
+					expiresAt: Date.now() - 1,
+				}),
 			);
 			expect(await store.read("grant:expiry_user:old")).toBeNull();
 
