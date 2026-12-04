@@ -2,24 +2,33 @@ import { z } from "zod";
 
 type ApiOption = { description: string; default?: string | number | boolean };
 
-export function describeOption({ description, default: value }: ApiOption): string {
-	return value === undefined ? description.trim() : `${description.trim()} Default: ${value}.`;
+// A schema with "allOf" has its parts merged. A later part overrides an earlier one,
+// and the fields next to "allOf" override all parts.
+type Schema<T> = T | ({ allOf: readonly Partial<T>[] } & Partial<T>);
+
+function merge<T extends object>(schema: Schema<T>): T {
+	if (!("allOf" in schema)) {
+		return schema;
+	}
+
+	const { allOf, ...rest } = schema;
+	return Object.assign({}, ...allOf, rest);
+}
+
+export function describeOption(option: Schema<ApiOption>): string {
+	const { description, default: value } = merge(option);
+	return value === undefined ? description : `${description} Default: ${value}.`;
 }
 
 export function enumOption<const T extends readonly [string | number, ...(string | number)[]]>(
-	option: ApiOption & { enum: T },
+	option: Schema<ApiOption & { enum: T }>,
 ) {
-	return z.literal(option.enum).optional().describe(describeOption(option));
+	return z.literal(merge(option).enum).optional().describe(describeOption(option));
 }
 
-export function integerOption(option: ApiOption & { minimum: number; maximum: number }) {
-	return z
-		.number()
-		.int()
-		.min(option.minimum)
-		.max(option.maximum)
-		.optional()
-		.describe(describeOption(option));
+export function integerOption(option: Schema<ApiOption & { minimum: number; maximum: number }>) {
+	const { minimum, maximum } = merge(option);
+	return z.number().int().min(minimum).max(maximum).optional().describe(describeOption(option));
 }
 
 export const locationsSchema = z

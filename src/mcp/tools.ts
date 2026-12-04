@@ -2,11 +2,11 @@
  * Globalping MCP Tools Registration
  */
 import {
-	DnsOptionsSchema,
-	HttpOptionsSchema,
-	MtrOptionsSchema,
-	PingOptionsSchema,
-	TracerouteOptionsSchema,
+	MeasurementDnsOptionsSchema,
+	MeasurementHttpOptionsSchema,
+	MeasurementMtrOptionsSchema,
+	MeasurementPingOptionsSchema,
+	MeasurementTracerouteOptionsSchema,
 } from "globalping";
 import { z } from "zod";
 import {
@@ -30,6 +30,13 @@ import {
 	locationsSchema,
 	outputSchema,
 } from "./schemas";
+
+const pingOptions = MeasurementPingOptionsSchema.properties;
+const tracerouteOptions = MeasurementTracerouteOptionsSchema.properties;
+const dnsOptions = MeasurementDnsOptionsSchema.properties;
+const mtrOptions = MeasurementMtrOptionsSchema.properties;
+const httpOptions = MeasurementHttpOptionsSchema.properties;
+const httpRequestOptions = httpOptions.request.properties;
 
 /**
  * Helper to wrap tool execution with error handling
@@ -76,10 +83,10 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					),
 				locations: locationsSchema,
 				limit: limitSchema,
-				packets: integerOption(PingOptionsSchema.packets),
-				protocol: enumOption(PingOptionsSchema.protocol),
-				port: integerOption(PingOptionsSchema.port),
-				ipVersion: enumOption(PingOptionsSchema.ipVersion),
+				packets: integerOption(pingOptions.packets),
+				protocol: enumOption(pingOptions.protocol),
+				port: integerOption(pingOptions.port),
+				ipVersion: enumOption(pingOptions.ipVersion),
 				output: outputSchema,
 			},
 		},
@@ -146,9 +153,9 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					),
 				locations: locationsSchema,
 				limit: limitSchema,
-				protocol: enumOption(TracerouteOptionsSchema.protocol),
-				port: integerOption(TracerouteOptionsSchema.port),
-				ipVersion: enumOption(TracerouteOptionsSchema.ipVersion),
+				protocol: enumOption(tracerouteOptions.protocol),
+				port: integerOption(tracerouteOptions.port),
+				ipVersion: enumOption(tracerouteOptions.ipVersion),
 				output: outputSchema,
 			},
 		},
@@ -210,15 +217,15 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					),
 				locations: locationsSchema,
 				limit: limitSchema,
-				queryType: enumOption(DnsOptionsSchema.query.type),
+				queryType: enumOption(dnsOptions.query.properties.type),
 				resolver: z
 					.string()
 					.optional()
 					.describe("Custom resolver to use (e.g., '1.1.1.1', '8.8.8.8')"),
-				trace: z.boolean().optional().describe(describeOption(DnsOptionsSchema.trace)),
-				protocol: enumOption(DnsOptionsSchema.protocol),
-				port: integerOption(DnsOptionsSchema.port),
-				ipVersion: enumOption(DnsOptionsSchema.ipVersion),
+				trace: z.boolean().optional().describe(describeOption(dnsOptions.trace)),
+				protocol: enumOption(dnsOptions.protocol),
+				port: integerOption(dnsOptions.port),
+				ipVersion: enumOption(dnsOptions.ipVersion),
 				output: outputSchema,
 			},
 		},
@@ -300,10 +307,10 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					),
 				locations: locationsSchema,
 				limit: limitSchema,
-				protocol: enumOption(MtrOptionsSchema.protocol),
-				port: integerOption(MtrOptionsSchema.port),
-				packets: integerOption(MtrOptionsSchema.packets),
-				ipVersion: enumOption(MtrOptionsSchema.ipVersion),
+				protocol: enumOption(mtrOptions.protocol),
+				port: integerOption(mtrOptions.port),
+				packets: integerOption(mtrOptions.packets),
+				ipVersion: enumOption(mtrOptions.ipVersion),
 				output: outputSchema,
 			},
 		},
@@ -370,34 +377,25 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 				locations: locationsSchema,
 				limit: limitSchema,
 				method: z
-					.enum(HttpOptionsSchema.request.method.enum)
+					.enum(httpRequestOptions.method.enum)
 					.optional()
 					.describe("HTTP method (default: GET)"),
-				protocol: enumOption(HttpOptionsSchema.protocol),
-				path: z
-					.string()
-					.optional()
-					.describe(describeOption(HttpOptionsSchema.request.path)),
-				port: integerOption(HttpOptionsSchema.port),
-				query: z
-					.string()
-					.optional()
-					.describe(describeOption(HttpOptionsSchema.request.query)),
-				host: z
-					.string()
-					.optional()
-					.describe(describeOption(HttpOptionsSchema.request.host)),
+				protocol: enumOption(httpOptions.protocol),
+				path: z.string().optional().describe(describeOption(httpRequestOptions.path)),
+				port: integerOption(httpOptions.port),
+				query: z.string().optional().describe(describeOption(httpRequestOptions.query)),
+				host: z.string().optional().describe(describeOption(httpRequestOptions.host)),
 				headers: z
 					.record(z.string(), z.string())
 					.optional()
 					.describe(
-						`${describeOption(HttpOptionsSchema.request.headers)} Headers are public: anyone with the measurement ID can read them, so do not send credentials.`,
+						`${describeOption(httpRequestOptions.headers)} Headers are public: anyone with the measurement ID can read them, so do not send credentials.`,
 					),
 				resolver: z
 					.string()
 					.optional()
 					.describe("IP address of the DNS resolver to use (e.g., '1.1.1.1')"),
-				ipVersion: enumOption(HttpOptionsSchema.ipVersion),
+				ipVersion: enumOption(httpOptions.ipVersion),
 				output: z
 					.enum(["summary", "headers", "full"])
 					.optional()
