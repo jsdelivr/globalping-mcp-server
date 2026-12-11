@@ -221,6 +221,9 @@ To use Globalping directly with Anthropic's Messages API (MCP Connector), pass t
 
 ## Usage Examples
 
+> [!NOTE]
+> All measurement parameters and results are public. Do not submit credentials or other secrets.
+
 Once connected, run network diagnostics using natural language:
 
 ```
