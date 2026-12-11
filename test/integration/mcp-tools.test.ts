@@ -842,14 +842,13 @@ describe("MCP Tools Integration", () => {
 	});
 
 	describe("Locations Tool", () => {
-		it("should fetch probe locations", async () => {
+		it("should fetch probe locations when arguments are omitted", async () => {
 			const mcpRequest = {
 				jsonrpc: "2.0",
 				id: 7,
 				method: "tools/call",
 				params: {
 					name: "locations",
-					arguments: {},
 				},
 			};
 

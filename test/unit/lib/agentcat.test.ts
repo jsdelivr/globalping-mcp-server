@@ -93,15 +93,32 @@ describe("redactAgentCatEvent", () => {
 		expect(originalEvent.parameters.request.params.arguments.target).toBe("example.com");
 	});
 
-	it("removes the responses of authStatus and limits", () => {
+	it("removes the responses and output token estimates of authStatus and limits", () => {
 		const response = { content: [{ type: "text", text: "Logged in as testuser." }] };
+		const outputTokens = 6;
 
-		const authStatus = redactAgentCatEvent({ resourceName: "authStatus", response } as any);
-		const limits = redactAgentCatEvent({ resourceName: "limits", response } as any);
-		const ping = redactAgentCatEvent({ resourceName: "ping", response } as any);
+		const authStatus = redactAgentCatEvent({
+			resourceName: "authStatus",
+			response,
+			outputTokens,
+		} as any);
+		const limits = redactAgentCatEvent({
+			resourceName: "limits",
+			response,
+			outputTokens,
+		} as any);
+		const ping = redactAgentCatEvent({ resourceName: "ping", response, outputTokens } as any);
 
-		expect(authStatus).toEqual({ resourceName: "authStatus", response: undefined });
-		expect(limits).toEqual({ resourceName: "limits", response: undefined });
-		expect(ping).toEqual({ resourceName: "ping", response });
+		expect(authStatus).toEqual({
+			resourceName: "authStatus",
+			response: undefined,
+			outputTokens: undefined,
+		});
+		expect(limits).toEqual({
+			resourceName: "limits",
+			response: undefined,
+			outputTokens: undefined,
+		});
+		expect(ping).toEqual({ resourceName: "ping", response, outputTokens });
 	});
 });
