@@ -57,6 +57,9 @@ async function handleToolExecution(operation: () => Promise<any>, errorMessagePr
 	}
 }
 
+const measurementDisclosure =
+	"Note: Only public endpoints are supported. Private networks cannot be tested. Measurement inputs and results are public. Tests may spend credits after the free hourly allowance is exhausted.";
+
 /**
  * Register all Globalping tools on the MCP server
  * @param agent The GlobalpingMCP instance
@@ -68,8 +71,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 		"ping",
 		{
 			title: "Ping Test",
-			description:
-				"Measure network latency, packet loss, and reachability to a target (domain or IP) from globally distributed probes. Use this tool to check if a server is online, debug connection issues, or assess global performance. Note: Only public endpoints are supported. Private networks cannot be tested.",
+			description: `Measure network latency, packet loss, and reachability to a target (domain or IP) from globally distributed probes. Use this tool to check if a server is online, debug connection issues, or assess global performance. ${measurementDisclosure}`,
 			annotations: {
 				readOnlyHint: false,
 				destructiveHint: false,
@@ -138,8 +140,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 		"traceroute",
 		{
 			title: "Traceroute Test",
-			description:
-				"Trace the network path to a target (domain or IP) from global locations. Use this tool to identify where packets are being dropped, analyze routing paths, or pinpoint latency sources in the network. Note: Only public endpoints are supported. Private networks cannot be tested.",
+			description: `Trace the network path to a target (domain or IP) from global locations. Use this tool to identify where packets are being dropped, analyze routing paths, or pinpoint latency sources in the network. ${measurementDisclosure}`,
 			annotations: {
 				readOnlyHint: false,
 				destructiveHint: false,
@@ -202,8 +203,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 		"dns",
 		{
 			title: "DNS Lookup",
-			description:
-				"Resolve DNS records (A, AAAA, MX, etc.) for a domain from global locations. Use this tool to verify DNS propagation, troubleshoot resolution failures, or check if users in different regions are seeing the correct records. Note: Only public endpoints are supported. Private networks cannot be tested.",
+			description: `Resolve DNS records (A, AAAA, MX, etc.) for a domain from global locations. Use this tool to verify DNS propagation, troubleshoot resolution failures, or check if users in different regions are seeing the correct records. ${measurementDisclosure}`,
 			annotations: {
 				readOnlyHint: false,
 				destructiveHint: false,
@@ -291,8 +291,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 		"mtr",
 		{
 			title: "MTR Test",
-			description:
-				"Run an MTR (My Traceroute) diagnostic, which combines Ping and Traceroute. Use this tool to analyze packet loss and latency trends at every hop in the network path over time, helpful for spotting intermittent issues. Note: Only public endpoints are supported. Private networks cannot be tested.",
+			description: `Run an MTR (My Traceroute) diagnostic, which combines Ping and Traceroute. Use this tool to analyze packet loss and latency trends at every hop in the network path over time, helpful for spotting intermittent issues. ${measurementDisclosure}`,
 			annotations: {
 				readOnlyHint: false,
 				destructiveHint: false,
@@ -361,8 +360,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 		"http",
 		{
 			title: "HTTP Request",
-			description:
-				"Send HTTP/HTTPS requests (GET, HEAD or OPTIONS) to a host from global locations. Use this tool to check website uptime, verify response status codes, analyze timing (TTFB, download), and debug CDN or caching issues. Note: Only public endpoints are supported. Private networks cannot be tested.",
+			description: `Send HTTP/HTTPS requests (GET, HEAD or OPTIONS) to a host from global locations. Use this tool to check website uptime, verify response status codes, analyze timing (TTFB, download), and debug CDN or caching issues. ${measurementDisclosure}`,
 			annotations: {
 				readOnlyHint: false,
 				destructiveHint: false,
@@ -389,7 +387,7 @@ export function registerGlobalpingTools(agent: GlobalpingMCP, getToken: () => st
 					.record(z.string(), z.string())
 					.optional()
 					.describe(
-						`${describeOption(httpRequestOptions.headers)} Headers are public: anyone with the measurement ID can read them, so do not send credentials.`,
+						`${describeOption(httpRequestOptions.headers)} Do not include credentials or other secrets.`,
 					),
 				resolver: z
 					.string()

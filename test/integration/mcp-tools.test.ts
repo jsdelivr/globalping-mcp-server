@@ -1017,11 +1017,16 @@ Credits:
 			expect(Array.isArray(data.result.tools)).toBe(true);
 
 			const toolNames = data.result.tools.map((t: any) => t.name);
-			expect(toolNames).toContain("ping");
-			expect(toolNames).toContain("traceroute");
-			expect(toolNames).toContain("dns");
-			expect(toolNames).toContain("mtr");
-			expect(toolNames).toContain("http");
+			const disclosure =
+				"Measurement inputs and results are public. Tests may spend credits after the free hourly allowance is exhausted.";
+			for (const name of ["ping", "traceroute", "dns", "mtr", "http"]) {
+				expect(data.result.tools).toContainEqual(
+					expect.objectContaining({
+						name,
+						description: expect.stringContaining(disclosure),
+					}),
+				);
+			}
 			expect(toolNames).toContain("locations");
 			expect(toolNames).toContain("limits");
 		});
