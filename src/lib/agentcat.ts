@@ -21,9 +21,9 @@ function redactAuthorizationHeader(headers: unknown): unknown {
 export const redactAgentCatEvent: RedactEventFunction = (event) => {
 	let redactedEvent = event;
 
-	// The responses of these tools have the name of the account.
+	// These responses contain account names, and the token estimate uses the original response.
 	if (["authStatus", "limits"].includes(redactedEvent.resourceName ?? "")) {
-		redactedEvent = { ...redactedEvent, response: undefined };
+		redactedEvent = { ...redactedEvent, response: undefined, outputTokens: undefined };
 	}
 
 	const requestInfoHeaders = redactedEvent.parameters?.extra?.requestInfo?.headers;

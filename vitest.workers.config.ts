@@ -1,4 +1,4 @@
-import { cloudflareTest } from "@cloudflare/vitest-pool-workers";
+import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
 
 const testClientId = "test-client-id";
@@ -10,8 +10,6 @@ export default defineConfig({
 			wrangler: { configPath: "./wrangler.jsonc" },
 			main: "./src/index.ts",
 			miniflare: {
-				compatibilityDate: "2025-03-10",
-				compatibilityFlags: ["nodejs_compat_v2"],
 				kvNamespaces: ["OAUTH_KV"],
 				bindings: {
 					GLOBALPING_CLIENT_ID: testClientId,

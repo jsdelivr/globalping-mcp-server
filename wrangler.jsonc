@@ -16,7 +16,7 @@
 			"custom_domain": true
 		}
 	],
-	"compatibility_date": "2025-03-10",
+	"compatibility_date": "2025-08-15",
 	"secrets": {
 		"required": ["GLOBALPING_CLIENT_ID"]
 	},

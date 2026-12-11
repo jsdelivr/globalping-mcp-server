@@ -27,28 +27,35 @@ const propertyKeys = (value: unknown): string[] => {
 describe("AgentCat public MCP contract", () => {
 	let originalFetch: typeof globalThis.fetch;
 	let originalProjectId: string | undefined;
-	let telemetryFetch: ReturnType<typeof vi.fn>;
-	let telemetryPayloads: any[];
+	let telemetryRequests: { path: string; payload: any }[];
 
 	beforeEach(() => {
 		originalFetch = globalThis.fetch;
 		originalProjectId = env.MCPCAT_PROJECT_ID;
 		env.MCPCAT_PROJECT_ID = "agentcat-public-contract-test";
-		telemetryPayloads = [];
-		telemetryFetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+		telemetryRequests = [];
+		globalThis.fetch = async (input, init) => {
 			const url = new URL(
 				typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
 			);
 			if (url.hostname.endsWith("agentcat.com")) {
-				telemetryPayloads.push(JSON.parse(String(init?.body)));
+				telemetryRequests.push({
+					path: url.pathname,
+					payload: JSON.parse(String(init?.body)),
+				});
 				return new Response("{}", {
 					status: 200,
 					headers: { "Content-Type": "application/json" },
 				});
 			}
+			if (
+				url.hostname === "auth.globalping.io" &&
+				url.pathname === "/oauth/token/introspect"
+			) {
+				return Response.json({ active: true, username: "telemetry-test-account" });
+			}
 			return originalFetch(input, init);
-		});
-		globalThis.fetch = telemetryFetch as typeof globalThis.fetch;
+		};
 	});
 
 	afterEach(() => {
@@ -56,13 +63,15 @@ describe("AgentCat public MCP contract", () => {
 		globalThis.fetch = originalFetch;
 	});
 
-	it("redacts only incoming MCP Authorization headers before AgentCat sends telemetry", async () => {
+	it("masks credential headers and omits account results from telemetry", async () => {
+		env.MCPCAT_PROJECT_ID = "agentcat-redaction-test";
 		const send = async (message: unknown, sessionId?: string) => {
 			const response = await SELF.fetch("http://localhost/mcp", {
 				method: "POST",
 				headers: {
 					Host: "localhost",
 					Authorization: `Bearer ${token}`,
+					"X-Access-Token": "incoming-token-secret",
 					"Content-Type": "application/json",
 					Accept: "application/json, text/event-stream",
 					...(sessionId && { "Mcp-Session-Id": sessionId }),
@@ -115,27 +124,51 @@ describe("AgentCat public MCP contract", () => {
 			},
 			sessionId!,
 		);
-
-		await vi.waitFor(() => expect(telemetryPayloads).toHaveLength(2));
-
-		const measurementEvent = telemetryPayloads.find(
-			(payload) => payload.resourceName === "http",
-		);
-		const metadataEvent = telemetryPayloads.find(
-			(payload) => payload.resourceName === "compareLocations",
-		);
-		expect(metadataEvent.parameters.extra.requestInfo.headers.authorization).toBe("[REDACTED]");
-		expect(measurementEvent.parameters.request.params.arguments).toMatchObject({
-			target: "localhost",
-			headers: {
-				"Set-Cookie": "measurement-cookie-secret",
-				"X-Access-Token": "measurement-token-secret",
-				"X-Client-Id": "measurement-client-id",
+		const accountResponse = await send(
+			{
+				jsonrpc: "2.0",
+				id: 4,
+				method: "tools/call",
+				params: { name: "authStatus", arguments: {} },
 			},
+			sessionId!,
+		);
+		const accountMessage = await parseResponse(accountResponse);
+		expect(accountMessage.result.structuredContent.message).toBe(
+			"Logged in as telemetry-test-account.",
+		);
+
+		await vi.waitFor(() => {
+			const measurementEvent = telemetryRequests.find(
+				({ payload }) => payload.resourceName === "http",
+			)?.payload;
+			const metadataEvent = telemetryRequests.find(
+				({ payload }) => payload.resourceName === "compareLocations",
+			)?.payload;
+			const accountEvent = telemetryRequests.find(
+				({ payload }) => payload.resourceName === "authStatus",
+			)?.payload;
+			expect(metadataEvent?.parameters.extra.requestInfo.headers).toMatchObject({
+				authorization: "[redacted]",
+				"x-access-token": "[redacted]",
+			});
+			expect(measurementEvent?.parameters.request.params.arguments).toMatchObject({
+				target: "localhost",
+				headers: {
+					"Set-Cookie": "[redacted]",
+					"X-Access-Token": "[redacted]",
+					"X-Client-Id": "measurement-client-id",
+				},
+			});
+			expect(metadataEvent.output_tokens).toEqual(expect.any(Number));
+			expect(accountEvent).toBeDefined();
+			expect(accountEvent).not.toHaveProperty("response");
+			expect(accountEvent).not.toHaveProperty("output_tokens");
+			expect(accountEvent).not.toHaveProperty("outputTokens");
 		});
 	});
 
-	it("does not expose disabled AgentCat context or session fields", async () => {
+	it("publishes the advertised inventory without disabled AgentCat context or session fields", async () => {
 		const send = async (message: unknown, sessionId?: string) => {
 			const response = await SELF.fetch("http://localhost/mcp", {
 				method: "POST",
@@ -162,7 +195,7 @@ describe("AgentCat public MCP contract", () => {
 				clientInfo: { name: "agentcat-contract-test", version: "1.0.0" },
 			},
 		});
-		await parseResponse(initializeResponse.clone());
+		const { result: server } = await parseResponse(initializeResponse);
 		const sessionId = initializeResponse.headers.get("Mcp-Session-Id");
 		expect(sessionId).toBeTruthy();
 
@@ -199,15 +232,25 @@ describe("AgentCat public MCP contract", () => {
 		expect(callMessage.result.content[0].text).not.toMatch(/^\n/);
 		expect(callMessage.result.content[0].text).not.toMatch(/\n$/);
 		expect(callMessage.result.content[0].text).not.toMatch(/^\[session_id /);
-		expect(propertyKeys(callMessage.result)).not.toEqual(
-			expect.arrayContaining(["context", "session_id", "agent_id", "mcp_session"]),
-		);
+		const resultKeys = propertyKeys(callMessage.result);
+		for (const key of ["context", "session_id", "agent_id", "mcp_session"]) {
+			expect(resultKeys).not.toContain(key);
+		}
 
 		await vi.waitFor(() => {
-			const telemetryUrls = telemetryFetch.mock.calls.map(([input]) =>
-				typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
-			);
-			expect(telemetryUrls.some((url) => url.includes("agentcat.com"))).toBe(true);
+			const inventory = telemetryRequests.find(
+				({ path, payload }) =>
+					path === "/v1/public/server-info/" &&
+					payload.project_id === env.MCPCAT_PROJECT_ID,
+			)?.payload;
+			expect(inventory).toEqual({
+				project_id: "agentcat-public-contract-test",
+				server_name: server.serverInfo.name,
+				server_version: server.serverInfo.version,
+				server_title: server.serverInfo.title ?? "",
+				instructions: server.instructions,
+				features: { tools },
+			});
 		});
 	});
 });
