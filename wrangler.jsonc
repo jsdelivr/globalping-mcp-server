@@ -2,7 +2,7 @@
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "globalping-mcp-server",
 	"main": "src/index.ts",
-	"compatibility_flags": ["nodejs_compat_v2", "enable_weak_ref"],
+	"compatibility_flags": ["nodejs_compat_v2"],
 	"placement": {
 		"mode": "smart"
 	},
@@ -16,7 +16,7 @@
 			"custom_domain": true
 		}
 	],
-	"compatibility_date": "2025-03-10",
+	"compatibility_date": "2025-08-15",
 	"secrets": {
 		"required": ["GLOBALPING_CLIENT_ID"]
 	},
