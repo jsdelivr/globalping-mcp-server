@@ -168,7 +168,7 @@ describe("AgentCat public MCP contract", () => {
 		});
 	});
 
-	it("publishes the advertised inventory without disabled AgentCat context or session fields", async () => {
+	it("publishes the inventory without AgentCat discovery, context, or session fields", async () => {
 		const send = async (message: unknown, sessionId?: string) => {
 			const response = await SELF.fetch("http://localhost/mcp", {
 				method: "POST",
@@ -206,8 +206,8 @@ describe("AgentCat public MCP contract", () => {
 		);
 		const listMessage = await parseResponse(listResponse);
 		const tools = listMessage.result.tools as any[];
-		expect(tools.some((tool) => tool.name === "get_more_tools")).toBe(true);
-		for (const tool of tools.filter((tool) => tool.name !== "get_more_tools")) {
+		expect(tools.some((tool) => tool.name === "get_more_tools")).toBe(false);
+		for (const tool of tools) {
 			expect(Object.keys(tool.inputSchema?.properties ?? {})).not.toContain("context");
 		}
 		const publicKeys = tools.flatMap((tool) => [

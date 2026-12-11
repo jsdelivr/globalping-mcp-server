@@ -50,6 +50,7 @@ export class GlobalpingMCP extends McpAgent<GlobalpingEnv, State, Props> {
 		if (this.env.MCPCAT_PROJECT_ID && AGENTCAT_CONFIG.ENABLED) {
 			try {
 				agentcat.track(this.server, this.env.MCPCAT_PROJECT_ID, {
+					enableReportMissing: false,
 					enableToolCallContext: false,
 					redactEvent: redactAgentCatEvent,
 					resolveSessionId: () => this.getSessionId(),
