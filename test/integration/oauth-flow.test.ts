@@ -255,7 +255,7 @@ describe("OAuth Routes Integration", () => {
 
 			expect(response.status).toBe(302);
 			expect(response.headers.get("Location")).toBe(
-				"https://github.com/jsdelivr/globalping-mcp-server",
+				"https://github.com/jsdelivr/globalping-mcp",
 			);
 		});
 		it("rejects API tokens sent over plain HTTP to production hosts", async () => {

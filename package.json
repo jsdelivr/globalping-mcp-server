@@ -1,5 +1,5 @@
 {
-	"name": "globalping-mcp-server",
+	"name": "globalping-mcp",
 	"version": "1.1.0",
 	"private": true,
 	"type": "module",
