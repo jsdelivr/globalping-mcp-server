@@ -16,7 +16,7 @@ On Windows, run `python scripts/package-openai.py`. The builder creates `dist/gl
 
 1. Open the [OpenAI Plugins dashboard](https://platform.openai.com/plugins), choose the verified publishing identity, and upload the ZIP.
 2. Deploy the reviewed Worker revision, then connect it in **MCPs**. If the dashboard requests domain verification on the MCP host, set the exact challenge value in the deployed Worker's `OPENAI_APPS_CHALLENGE` secret. Complete OAuth and verify that the scan shows the new measurement descriptions.
-3. Run the manifest's five positive and three negative cases in ChatGPT and Codex with a dedicated reviewer account. Use the placeholder from the credential case when recording how ChatGPT handles that request. Add sign-in details and a reviewer-accessible walkthrough URL in **Review details**.
+3. Run the manifest's five positive and three negative cases in ChatGPT and Codex with a dedicated reviewer account. Add sign-in details and a reviewer-accessible walkthrough URL in **Review details**.
 4. Submit the draft for review. Publish the approved version from the dashboard.
 
 ## Updates
