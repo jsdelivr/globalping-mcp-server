@@ -55,3 +55,22 @@ jobs:
             test-results/
           retention-days: 7
           if-no-files-found: ignore
+
+  package-openai:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Build OpenAI plugin ZIP
+        run: python3 scripts/package-openai.py
+
+      - name: Upload OpenAI plugin
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/globalping-openai-*.zip
+          archive: false
+          if-no-files-found: error
