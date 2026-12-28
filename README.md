@@ -1,11 +1,11 @@
-# Globalping MCP Server
+# Globalping MCP
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/jsdelivr/globalping-media/refs/heads/master/logo/full_colored_dark.svg" alt="Globalping Logo" width="180"/>
 </p>
 
 <p align="center">
-  <b>Enable AI models to interact with a global network measurement platform through natural language. Give network access to any LLM.</b>
+  <b>Run network tests from thousands of probes worldwide using your favorite AI assistant.</b>
 </p>
 
 <p align="center">
@@ -14,31 +14,23 @@
   </a>
 </p>
 
-## What is Globalping?
+[Globalping](https://globalping.io) is an open-source platform for monitoring, debugging and benchmarking internet infrastructure.
 
-[Globalping](https://globalping.io) is a free, public API that provides access to a globally distributed network of probes for monitoring, debugging, and benchmarking internet infrastructure. With Globalping, you can run network tests (ping, traceroute, DNS, MTR, HTTP) from thousands of locations worldwide.
+Globalping MCP connects your AI assistant to Globalping through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). Ask it to investigate packet loss, debug routing issues or benchmark your CDN.
 
-## What is the Globalping MCP Server?
+## Key Features
 
-The Globalping MCP Server implements the [Model Context Protocol (MCP)](https://modelcontextprotocol.io), allowing AI models and IDE assistants to interact with Globalping's network measurement capabilities through natural language.
-
-The server supports standard **OAuth 2.0 authentication** as well as **API token authentication** for automated workflows.
-### Key Features
-
-* 🌐 **Global Network Access**: Run measurements from thousands of probes worldwide
-* 🤖 **AI-Friendly Interface**: Any LLM will easily parse the data and run new measurements as needed
-* 📊 **Comprehensive Measurements**: Support for ping, traceroute, DNS, MTR, and HTTP tests
-* 🔍 **Smart Context Handling**: Detailed parameter descriptions and semantic tool annotations for intelligent agent routing
-* 🔄 **Comparative Analysis**: Compare network latency and routing between different targets and geographic locations
-* 🔑 **Authentication Support**: Use OAuth or an API token with your Globalping account for higher rate limits
+* 🌐 **Global coverage** — Run tests from thousands of probes worldwide.
+* 📍 **Flexible location selection** — Target specific cities, countries, ISPs, ASNs and cloud regions.
+* 📊 **Network diagnostics** — Run ping, traceroute, MTR, DNS and HTTP tests.
+* 🔄 **Comparative analysis** — Compare results across locations, networks and targets, or repeat tests using the same probes.
+* 🔑 **Authentication** — Connect using OAuth or a Globalping API token.
 
 ---
 
-## Installation
+## Getting Started
 
-The primary endpoint for all modern MCP integrations is:
-
-`https://mcp.globalping.dev/mcp` Streamable HTTP
+The hosted MCP server uses Streamable HTTP at `https://mcp.globalping.dev/mcp`.
 
 ### ChatGPT & Codex
 
@@ -246,9 +238,9 @@ What's the average response time for cloudflare.com across different continents?
 
 ---
 
-## Location Specification
+## Choosing Probe Locations
 
-Locations can be specified using the location's `magic` parameter:
+Use the `locations` parameter to specify one location or a list of locations.
 
 * **Whole world**: `world`, or no location at all
 * **Continents**: `Europe`, `North America`, `Asia`, `Africa`, `Oceania`, `South America`
@@ -288,16 +280,21 @@ Locations can be specified using the location's `magic` parameter:
 ## Development
 
 ```
-src/
-├── index.ts        # Main entry point & MCP agent definition
-├── app.ts          # OAuth web routes
-├── api/            # Globalping API client
-├── auth/           # Authentication helpers
-├── config/         # Configuration & constants
-├── lib/            # Utilities
-├── mcp/            # MCP tool definitions & handlers
-├── types/          # TypeScript interfaces
-└── ui/             # OAuth HTML templates
+.
+├── gemini-extension.json     # Gemini CLI extension manifest
+├── openai/                   # OpenAI plugin metadata and assets
+├── scripts/
+│   └── package-openai.py     # Builds the OpenAI plugin ZIP
+└── src/                      # Hosted MCP server
+    ├── index.ts              # Main entry point & MCP agent definition
+    ├── app.ts                # OAuth web routes
+    ├── api/                  # Globalping API client
+    ├── auth/                 # Authentication helpers
+    ├── config/               # Configuration & constants
+    ├── lib/                  # Utilities
+    ├── mcp/                  # MCP tool definitions & handlers
+    ├── types/                # TypeScript interfaces
+    └── ui/                   # OAuth HTML templates
 ```
 
 ### Credentials & Secrets
