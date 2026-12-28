@@ -111,12 +111,10 @@ Add Globalping to Cursor in one click:
 
 ### Gemini CLI
 
-Globalping is indexed in the official **[Gemini CLI Extensions Gallery](https://geminicli.com/extensions/?name=jsdelivrglobalping-mcp-server)**.
-
-Install via the Gemini extension manager:
+Find **Globalping** in the [Gemini CLI Extensions Gallery](https://geminicli.com/extensions/?name=jsdelivrglobalping-mcp) or install it directly:
 
 ```bash
-gemini extensions install https://github.com/jsdelivr/globalping-mcp-server
+gemini extensions install https://github.com/jsdelivr/globalping-mcp
 ```
 
 *(Add `--auto-update` to keep the extension automatically updated).*
@@ -281,8 +279,8 @@ Locations can be specified using the location's `magic` parameter:
 
 ### Get help or report a problem
 
-* For usage questions and reproducible bugs, [open a GitHub issue](https://github.com/jsdelivr/globalping-mcp-server/issues).
-* For security-sensitive reports, use GitHub's private [Report a vulnerability](https://github.com/jsdelivr/globalping-mcp-server/security/advisories/new) form. Do not include credentials or sensitive data in a public issue.
+* For usage questions and reproducible bugs, [open a GitHub issue](https://github.com/jsdelivr/globalping-mcp/issues).
+* For security-sensitive reports, use GitHub's private [Report a vulnerability](https://github.com/jsdelivr/globalping-mcp/security/advisories/new) form. Do not include credentials or sensitive data in a public issue.
 * Globalping's [Privacy Policy](https://globalping.io/terms/privacy-policy) and [Terms of Use](https://globalping.io/terms/terms-of-use) apply to this service.
 
 ---

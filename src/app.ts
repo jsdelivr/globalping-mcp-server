@@ -11,7 +11,7 @@ import { createPKCECodes, generateRandomString, isTrustedRedirectUri } from "./l
 import type { GlobalpingEnv, GlobalpingOAuthTokenResponse, StateData } from "./types";
 import { layout, manualRedirectPage } from "./ui";
 
-const GLOBALPING_REPOSITORY_URL = "https://github.com/jsdelivr/globalping-mcp-server";
+const GLOBALPING_REPOSITORY_URL = "https://github.com/jsdelivr/globalping-mcp";
 
 interface Env extends GlobalpingEnv {
 	OAUTH_PROVIDER: OAuthHelpers;

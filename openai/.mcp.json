@@ -1,0 +1,22 @@
+{
+	"mcpServers": {
+		"globalping": {
+			"url": "https://mcp.globalping.dev/mcp",
+			"extensions": {
+				"com.openai": {
+					"auth": {
+						"type": "oauth",
+						"authorizationUrl": "https://mcp.globalping.dev/authorize",
+						"tokenUrl": "https://mcp.globalping.dev/token",
+						"registrationUrl": "https://mcp.globalping.dev/register",
+						"client": {
+							"mode": "dcr"
+						},
+						"resource": "https://mcp.globalping.dev/mcp",
+						"baseScopes": ["measurements"]
+					}
+				}
+			}
+		}
+	}
+}

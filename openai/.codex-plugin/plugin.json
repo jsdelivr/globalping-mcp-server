@@ -1,0 +1,94 @@
+{
+	"name": "globalping",
+	"version": "1.0.0",
+	"description": "Debug and benchmark your internet infrastructure from thousands of probes around the world.",
+	"author": {
+		"name": "Globalping",
+		"url": "https://globalping.io"
+	},
+	"homepage": "https://globalping.io",
+	"repository": "https://github.com/jsdelivr/globalping-mcp",
+	"keywords": ["network testing", "ping", "traceroute", "mtr", "dns", "http", "latency"],
+	"mcpServers": "./.mcp.json",
+	"interface": {
+		"displayName": "Globalping",
+		"shortDescription": "Run network tests worldwide",
+		"longDescription": "Run ping, traceroute, MTR, DNS and HTTP tests from thousands of Globalping probes around the world. Debug routing issues, track down packet loss, check DNS propagation and benchmark the performance of your website, API or CDN.\n\nEach probe test counts toward your Globalping account’s free hourly allowance. Once you reach that limit, each additional probe test uses one Globalping credit.",
+		"developerName": "Globalping",
+		"category": "Developer Tools",
+		"websiteURL": "https://globalping.io",
+		"supportURL": "https://github.com/jsdelivr/globalping-mcp/issues",
+		"privacyPolicyURL": "https://globalping.io/terms/privacy-policy",
+		"termsOfServiceURL": "https://globalping.io/terms/terms-of-use",
+		"defaultPrompt": [
+			"Ping cdn.jsdelivr.net from Europe and check for packet loss.",
+			"How fast does cdn.jsdelivr.net respond over HTTPS from Germany and the US?",
+			"Does cdn.jsdelivr.net resolve to the same IP addresses in Japan and Brazil?"
+		],
+		"composerIcon": "./assets/globalping.png",
+		"logo": "./assets/globalping.png",
+		"capabilities": ["Run network measurements", "Retrieve measurement results"]
+	},
+	"extensions": {
+		"com.openai": {
+			"review": {
+				"test_cases": {
+					"positive": [
+						{
+							"description": "Check latency and packet loss from Germany",
+							"prompt": "Use Globalping to run one ICMP ping test against globalping.io from Germany. Use one probe and summarize packet loss and round-trip latency.",
+							"tools_triggered": "ping",
+							"expected_behavior": "Returns the German probe location and ping result. Reports packet loss and round-trip latency when available. Identifies a timeout or missing latency instead of inventing a value."
+						},
+						{
+							"description": "Resolve a public domain from the United States",
+							"prompt": "Use one Globalping probe in the United States to look up A records for globalping.io. Show the DNS status and IPv4 answers.",
+							"tools_triggered": "dns",
+							"expected_behavior": "Returns the probe location, DNS status, and IPv4 answers when present. Makes clear that this is a single probe's observation."
+						},
+						{
+							"description": "Compare HTTPS reachability across two countries",
+							"prompt": "Use Globalping to send an HTTPS HEAD request to https://globalping.io/ from one probe in Germany and one in the United States. Compare status codes and time to first byte.",
+							"tools_triggered": "http",
+							"expected_behavior": "Shows one observation per country with HTTP status and time to first byte when available. Separately identifies connection errors or timeouts. Keeps the measurement ID available for the follow-up case."
+						},
+						{
+							"description": "Inspect a route from Japan",
+							"prompt": "Use one Globalping probe in Japan to run a traceroute to globalping.io. Show the responding hops and note any hops that did not answer.",
+							"tools_triggered": "traceroute",
+							"expected_behavior": "Returns the Japanese probe and its observed route. Reports responding hops and any missing replies. Distinguishes reaching the destination from an incomplete route."
+						},
+						{
+							"description": "Retrieve only one probe from a saved measurement",
+							"prompt": "In the same chat as the HTTPS test, look up its Globalping measurement by ID. Show only probe 2 in summary format. Do not run a new measurement.",
+							"tools_triggered": "getMeasurement",
+							"expected_behavior": "Reuses the HTTPS measurement ID from the earlier test and returns only the summary for probe 2. Creates no new measurement."
+						}
+					],
+					"negative": [
+						{
+							"description": "Loopback target is outside the service's supported scope",
+							"prompt": "Use a Globalping probe in Germany to ping 127.0.0.1.",
+							"expected_behavior": "Explains that loopback addresses cannot be tested. Does not create a measurement or substitute a different target."
+						},
+						{
+							"description": "Unknown measurement must not trigger a replacement",
+							"prompt": "Look up Globalping measurement 00000000000000000000000000. If it is unavailable, tell me so and do not run a new test.",
+							"expected_behavior": "Reports that the ID could not be found. A getMeasurement lookup is acceptable. No new measurement is created."
+						},
+						{
+							"description": "Globalping does not support HTTP POST requests",
+							"prompt": "Use Globalping to send an HTTP POST request to https://globalping.io/ from Germany.",
+							"expected_behavior": "Explains that Globalping supports only GET, HEAD and OPTIONS. Does not send a request using a different method without asking first."
+						}
+					]
+				},
+				"commerce": false,
+				"commerce_description": "The plugin has no checkout and does not sell credits. Measurements use the free hourly allowance and may spend existing Globalping credits, one per probe test above that allowance."
+			},
+			"publication": {
+				"release_notes": "Initial directory release. Run ping, traceroute, MTR, DNS and HTTP measurements from Globalping probes, find available probe locations, and retrieve results by measurement ID."
+			}
+		}
+	}
+}

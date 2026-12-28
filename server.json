@@ -4,7 +4,7 @@
 	"description": "Global network measurement platform. Run network commands from any point in the world",
 	"status": "active",
 	"repository": {
-		"url": "https://github.com/jsdelivr/globalping-mcp-server",
+		"url": "https://github.com/jsdelivr/globalping-mcp",
 		"source": "github"
 	},
 	"version": "1.1.0",
