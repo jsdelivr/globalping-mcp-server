@@ -106,6 +106,7 @@ export const EXCEPTION_HOSTS = new Set([
 	"mcp.docker.com",
 	"mcptotal.io",
 	"chatgpt.com",
+	"claude.ai",
 ]);
 
 /**
