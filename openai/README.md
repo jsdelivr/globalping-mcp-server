@@ -23,6 +23,6 @@ On Windows, run `python scripts/package-openai.py`. The builder creates `dist/gl
 
 - For listing, icon, or bundled review-case changes, bump the package version and update the release notes in the manifest. Build a full ZIP, upload it to the existing plugin, complete the applicable review steps, and publish the approved version.
 - For hosted tool changes, deploy the Worker through the usual process. OpenAI scans the server daily after publication. Use **MCPs → Issues → Rescan** to request a scan after a deployment. Keep the Worker compatible with the approved tool schemas until the dashboard shows the updated definitions live.
-- If the MCP endpoint URL itself needs to change, contact OpenAI support through the dashboard.
+- For MCP URL or OAuth changes, update `.mcp.json` and keep the `globalping` server key. Upload a new package version to the existing plugin and select [Stage Update](https://developers.openai.com/plugins/deploy/submission#stage-an-mcp-update) under **MCP**. Verify the connection and review the tool scan before publishing the staged update. Users will need to reconnect.
 
 [OpenAI submission and update guide](https://developers.openai.com/plugins/deploy/submission)
