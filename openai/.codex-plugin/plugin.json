@@ -13,7 +13,7 @@
 	"interface": {
 		"displayName": "Globalping",
 		"shortDescription": "Run network tests worldwide",
-		"longDescription": "Run ping, traceroute, MTR, DNS and HTTP tests from thousands of Globalping probes around the world. Debug routing issues, track down packet loss, check DNS propagation and benchmark the performance of your website, API or CDN.\n\nEach probe test counts toward your Globalping account’s free hourly allowance. Once you reach that limit, each additional probe test uses one Globalping credit.",
+		"longDescription": "Run ping, traceroute, MTR, DNS and HTTP tests from thousands of Globalping probes around the world. Debug routing issues, track down packet loss, check DNS propagation and benchmark the performance of your website, API or CDN.",
 		"developerName": "Globalping",
 		"category": "Developer Tools",
 		"websiteURL": "https://globalping.io",
